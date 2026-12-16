@@ -22,3 +22,4 @@
 {"t": "2026-12-16T23:12:09+00:00", "type": "delegate", "who": "art-director", "project": "P-20261216-yearend-types", "stage": "콘티·아트", "text": "QA 보완: 카멜레온 사원증 통일, 썸네일 프롬프트 완결"}
 {"t": "2026-12-16T23:12:09+00:00", "type": "delegate", "who": "editor", "project": "P-20261216-yearend-types", "stage": "편집·마케팅", "text": "타임라인·자막 SRT·효과음 큐"}
 {"t": "2026-12-16T23:12:09+00:00", "type": "delegate", "who": "marketer", "project": "P-20261216-yearend-types", "stage": "편집·마케팅", "text": "제목·설명·태그·업로드 계획"}
+{"t": "2026-12-16T23:13:41+00:00", "type": "submit", "who": "director", "project": "P-20261216-yearend-types", "file": "03_콘티.md", "text": "QA 보완 4건 반영, 타임코드 그대로"}
