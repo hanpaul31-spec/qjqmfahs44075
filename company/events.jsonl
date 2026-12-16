@@ -4,3 +4,5 @@
 {"t": "2026-12-16T22:46:43+00:00", "type": "idea", "who": "planner", "text": "B안 [스토리형] 올해의 나에게 온 택배"}
 {"t": "2026-12-16T22:46:43+00:00", "type": "idea", "who": "planner", "text": "C안 [공감형] 종무식 날 꼭 있는 사람 유형 4 — 기획팀 추천!"}
 {"t": "2026-12-16T22:46:43+00:00", "type": "note", "who": "ceo", "text": "아이디어 3개 회장님께 보고 올렸습니다. 결재 대기 중"}
+{"t": "2026-12-16T22:50:09+00:00", "type": "project_new", "project": "P-20261216-yearend-types", "title": "종무식 날 꼭 있는 사람 유형 4", "text": "회장님 선택 C안, Google Flow로 제작"}
+{"t": "2026-12-16T22:50:09+00:00", "type": "delegate", "who": "planner", "project": "P-20261216-yearend-types", "stage": "기획", "text": "C안을 40초 쇼츠 기획안으로, Flow 8초 클립 구조 반영"}
