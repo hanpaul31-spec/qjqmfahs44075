@@ -22,6 +22,7 @@ argument-hint: <의뢰 내용 또는 inbox 파일 경로>
    ## 이력
    - YYYY-MM-DD 접수
    ```
-5. `pm` 에이전트에게 `company/board.md` 의 📥 접수 칸에 추가하라고 맡긴다.
-6. 회장에게 프로젝트 ID와 의뢰 요약, 가정한 기본값을 보고하고
+5. `python3 scripts/log_event.py project_new --project <ID> --title "<제목>"` 으로 기록한다.
+6. `pm` 에이전트에게 `company/board.md` 의 📥 접수 칸에 추가하라고 맡긴다.
+7. 회장에게 프로젝트 ID와 의뢰 요약, 가정한 기본값을 보고하고
    "바로 제작을 시작하려면 `/produce <ID>`" 라고 안내한다.

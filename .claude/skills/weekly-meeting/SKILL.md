@@ -9,6 +9,9 @@ description: 주간 전체 회의. 한 주 실적 회고, 반려 사유 분석�
 - `date +%F` 로 날짜 확인.
 - 최근 7일의 `company/meetings/*-daily.md`, 모든 프로젝트의 `status.md` 와 `07_검수.md` 를 읽는다.
 
+`python3 scripts/log_event.py meeting_start --kind weekly --text "주간 회고와 아이디어 회의"` 로 기록한다.
+각 부서 회고·아이디어는 `log_event.py report` 또는 `idea` 로 기록하고, 끝나면 `meeting_end` 를 기록한다.
+
 ## 2. 실적 보고
 `pm` 에게 집계를 맡긴다: 이번 주 접수/완료/진행중/막힘 프로젝트 수, 단계별 반려 횟수, 평균 QA 점수.
 
@@ -30,5 +33,6 @@ description: 주간 전체 회의. 한 주 실적 회고, 반려 사유 분석�
 
 ## 6. 회의록과 마무리
 - `pm` 이 `company/meetings/YYYY-MM-DD-weekly.md` 를 작성한다.
+- `python3 scripts/build_office.py` 로 가상 오피스 갱신.
 - git 커밋 후 푸시. 커밋 메시지: `회의: YYYY-MM-DD 주간 회의`
 - 회장에게 보고: 주간 실적 3줄, 새 교훈, 추천 아이디어 3개, 결재 필요 사항.

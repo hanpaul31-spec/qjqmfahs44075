@@ -40,7 +40,9 @@ company/
   projects/<ID>/       프로젝트별 산출물
   meetings/            회의록 (일일 스탠드업, 주간 회의)
   memory/교훈.md       회고에서 나온 교훈 — 모든 직원이 작업 전 읽는다
+  events.jsonl         회사 이벤트 기록 (가상 오피스가 재생)
 templates/             의뢰서·산출물 템플릿
+office/index.html      가상 오피스 — 회사를 게임 화면처럼 보여준다
 ```
 
 프로젝트 ID 형식: `P-YYYYMMDD-짧은영문슬러그` (예: `P-20261216-coffee-shorts`)
@@ -52,7 +54,26 @@ templates/             의뢰서·산출물 템플릿
 3. 위임할 때는 프로젝트 폴더 경로, 읽어야 할 이전 산출물, 기대하는 산출물 파일명을 반드시 알려준다.
 4. 모든 결정은 회의록이나 `status.md` 에 기록한다. 기록되지 않은 결정은 없는 것이다.
 5. 회장에게 보고할 때는 짧게: 무엇을 했는지, 무엇이 막혔는지, 회장이 결정할 것이 무엇인지.
-6. 작업이 끝나면 변경 사항을 git 커밋하고 현재 브랜치에 푸시한다 (정기 회의 자동 실행 시 필수).
+6. 작업이 끝나면 `python3 scripts/build_office.py` 로 가상 오피스를 갱신한 뒤, git 커밋하고 현재 브랜치에 푸시한다 (정기 회의 자동 실행 시 필수).
+7. **회사에서 일어난 일은 모두 이벤트로 기록한다.** 가상 오피스(`office/index.html`)가 이 기록을 게임처럼 재생한다.
+   기록은 대표가 `python3 scripts/log_event.py <종류> ...` 로 남긴다 (사용법은 스크립트 맨 위 설명).
+
+## 이벤트 기록 규칙 (가상 오피스용)
+
+| 언제 | 명령 |
+|---|---|
+| 회의 시작 | `log_event.py meeting_start --kind daily\|weekly --text "안건 한 줄"` |
+| 회의에서 부서 보고 | `log_event.py report --who <에이전트> --text "보고 한두 문장"` |
+| 회의 끝 | `log_event.py meeting_end --text "오늘 목표 한 줄"` |
+| 새 프로젝트 접수 | `log_event.py project_new --project <ID> --title "제목"` |
+| 부서에 업무 배정 | `log_event.py delegate --who <에이전트> --project <ID> --stage <단계> --text "지시 요약"` |
+| 산출물 제출 | `log_event.py submit --who <에이전트> --project <ID> --file <파일명> --text "요약"` |
+| QA 판정 | `log_event.py review --who qa-reviewer --project <ID> --stage <단계> --verdict 승인\|조건부승인\|반려 --text "사유"` |
+| 납품 완료 | `log_event.py project_done --project <ID>` |
+| 아이디어 제안 / 기타 | `log_event.py idea\|note --who <에이전트> --text "..."` |
+
+단계 이름은 `기획`, `대본`, `콘티·아트`, `편집·마케팅`, `최종검수` 중 하나를 쓴다.
+<에이전트> 는 `ceo planner writer director art-director editor marketer qa-reviewer pm` 중 하나.
 
 ## 사용 가능한 명령 (스킬)
 

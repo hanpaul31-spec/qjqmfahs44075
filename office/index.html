@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>클로드 스튜디오 가상 오피스</title>
+<meta name="claude:search" content="AI 직원들이 일하는 영상제작회사를 위에서 내려다본 시뮬레이션 게임 화면. 직원 캐릭터들이 부서 책상에서 일하고, 회의실에 모여 회의하고, 품질관리실에 산출물을 제출하는 모습을 애니메이션으로 재생한다. 프로젝트 파이프라인, 사내 메신저 기록, 직원 정보 패널이 함께 있다. 오피스 시뮬레이터, 회사 경영 게임과 비슷한 화면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1c1626;--card:#2a2236;--line:#3d3350;--ink:#f6efe6;--dim:#b9aec8;--acc:#ffb547;--wall:#3b2f45;--ok:#5cc8a0;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.05}
+h1{font-size:clamp(26px,4vw,40px)}
+h2{font-size:20px;margin-bottom:10px}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);color:#2a1a05;border-color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 40px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:var(--dim)}
+#clock{font-family:Jua,sans-serif;font-size:22px;color:var(--ink)}
+#chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 14px;color:var(--ink)}
+#chip.live{border-color:var(--acc);color:var(--acc)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+#banner{background:#3a2a14;border:2px solid #6b4a1c;color:#ffd89a;border-radius:12px;padding:8px 14px;margin-bottom:12px}
+#banner[hidden]{display:none}
+
+/* ---------- office floor ---------- */
+.fw{overflow-x:auto;border-radius:16px}
+#floor{position:relative;width:100%;min-width:640px;aspect-ratio:10/7;background:#d9cdb8;border:6px solid var(--wall);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px #0008;user-select:none}
+.room{position:absolute;border:4px solid var(--wall);border-radius:6px;overflow:hidden}
+.room .sign{position:absolute;left:6px;top:4px;font:15px Jua,sans-serif;color:#2c2234;background:#fff9;padding:0 8px;border-radius:6px;white-space:nowrap}
+.door{position:absolute;height:8px;background:#d9cdb8;z-index:2}
+.it{position:absolute;pointer-events:none}
+.desk{background:linear-gradient(#c58a55,#a8703f);border-radius:4px;box-shadow:0 4px 0 #7d5230,0 8px 10px #0003}
+.mon{background:#2b2b3a;border-radius:2px;border-bottom:3px solid #555}
+.mon::after{content:"";position:absolute;inset:18% 12%;background:#4a5a7a;border-radius:1px}
+.mon.on::after{background:linear-gradient(#9fe3ff,#5fa8ff);animation:flick 1.2s steps(2) infinite}
+@keyframes flick{50%{opacity:.75}}
+.chair{background:#4a4258;border-radius:50%}
+.plant{background:radial-gradient(circle at 40% 35%,#7fcf7a,#3d8b47);border-radius:50%;box-shadow:0 3px 0 #2c5e33}
+.pot{background:#b5653a;border-radius:3px}
+.tbl{background:radial-gradient(ellipse at 40% 35%,#d39a62,#a26937);border-radius:50%;box-shadow:0 6px 0 #6e4423,0 12px 18px #0004}
+.wb{background:#fbfbf7;border:3px solid #9a9aa6;border-radius:4px;font:13px/1.35 "Noto Sans KR",sans-serif;color:#333;padding:4px 6px;overflow:hidden;white-space:pre-line}
+.shelf{background:repeating-linear-gradient(90deg,#8c5a8f 0 10%,#4f86b8 10% 22%,#e2b04a 22% 30%,#7a5236 30% 34%);border:3px solid #6b4a32;border-radius:3px}
+.tray{background:#e9e2d2;border:2px solid #8b7f6a;border-radius:3px}
+.rug{border-radius:50%;opacity:.55}
+.stamp{position:absolute;z-index:30;font:clamp(16px,3vw,34px) Jua,sans-serif;border:4px solid;border-radius:10px;padding:2px 12px;transform:translate(-50%,-50%) rotate(-12deg) scale(.2);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .35s;background:#fff8}
+.stamp.show{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}
+.doc{position:absolute;z-index:25;width:2.2%;aspect-ratio:3/4;background:#fff;border:2px solid #777;border-radius:2px;transform:translate(-50%,-50%);box-shadow:2px 2px 0 #0003}
+.doc::before{content:"";position:absolute;inset:25% 18% auto;height:40%;background:repeating-linear-gradient(#999 0 2px,transparent 2px 5px)}
+.folder{position:absolute;z-index:6;width:3.2%;aspect-ratio:4/3;background:#f2c14e;border-radius:2px 6px 3px 3px;border:2px solid #b8892a;transform:translate(-50%,-50%)}
+
+/* ---------- people ---------- */
+.ag{position:absolute;z-index:10;width:5%;transform:translate(-50%,-88%);cursor:pointer}
+.ag svg{display:block;width:100%;overflow:visible}
+.ag.sel svg{filter:drop-shadow(0 0 4px #fff)}
+.ag .nm{position:absolute;left:50%;top:100%;transform:translateX(-50%);font:13px/1.2 "Noto Sans KR",sans-serif;font-weight:700;white-space:nowrap;background:#2c2234d9;color:#fff;padding:1px 6px;border-radius:6px;margin-top:2px}
+.ag.left svg{transform:scaleX(-1)}
+.ag.walk .lg1{animation:stepA .32s infinite alternate}
+.ag.walk .lg2{animation:stepB .32s infinite alternate}
+.ag.walk svg{animation:bob .32s infinite alternate}
+@keyframes stepA{to{transform:translateY(-2px)}}
+@keyframes stepB{from{transform:translateY(-2px)}}
+@keyframes bob{to{transform:translateY(-3%)}}
+.ag.left.walk svg{animation:bobl .32s infinite alternate}
+@keyframes bobl{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-3%)}}
+.ag .eye{animation:blink 4s infinite}
+@keyframes blink{0%,96%,100%{transform:scaleY(1)}98%{transform:scaleY(.1)}}
+.eye{transform-box:fill-box;transform-origin:center}
+.bub{position:absolute;bottom:105%;left:50%;transform:translateX(-50%);width:max-content;max-width:min(220px,40vw);background:#fff;color:#2c2234;font:13px/1.35 "Noto Sans KR",sans-serif;padding:5px 9px;border-radius:10px;box-shadow:0 3px 0 #0003;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
+.bub.show{opacity:1}
+.bub::after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
+.ag.er .bub{left:auto;right:-10%;transform:none}.ag.er .bub::after{left:auto;right:18px}
+.ag.el .bub{left:-10%;transform:none}.ag.el .bub::after{left:18px}
+.typing{position:absolute;bottom:96%;right:-30%;background:#fff;border-radius:8px;padding:0 5px;font:13px/1.4 sans-serif;color:#555;display:none;letter-spacing:1px}
+.ag.work .typing{display:block}
+.typing i{font-style:normal;animation:dot 1s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes dot{50%{opacity:.2}}
+
+/* ---------- panels ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.pj{margin-bottom:14px}
+.pj b{display:block}
+.pj small{color:var(--dim);font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:6px}
+.steps span{font-size:13px;text-align:center;padding:3px 0;border-radius:6px;background:#1f1929;color:var(--dim);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.steps .d{background:#3c6b5c;color:#e9fff6}
+.steps .c{background:var(--acc);color:#2a1a05;font-weight:700}
+.steps .x{background:var(--bad);color:#fff;font-weight:700}
+#log{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto}
+#log li{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+#log time{color:var(--dim);font-size:13px}
+#log .who{font-weight:700}
+#log p{grid-column:1/-1;margin:0}
+.empty{color:var(--dim)}
+#who .row{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0}
+#who .row span:first-child{color:var(--dim)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.roster{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.roster button{min-height:36px;padding:0 10px;font-size:14px}
+.foot{color:var(--dim);font-size:14px;margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>클로드 스튜디오 가상 오피스</h1>
+    <div class="meta"><span id="clock">—</span><span id="chip">출근 전</span></div>
+  </div>
+  <div class="ctl">
+    <button id="play" aria-pressed="false">일시정지</button>
+    <button id="sp1" aria-pressed="true">1배속</button>
+    <button id="sp2" aria-pressed="false">2배속</button>
+    <button id="sp4" aria-pressed="false">4배속</button>
+    <button id="restart">처음부터</button>
+    <button id="skip">최신으로</button>
+    <button id="mode">샘플 보기</button>
+  </div>
+</header>
+<div id="banner" hidden></div>
+<div class="fw"><div id="floor"></div></div>
+<div class="grid">
+  <section class="card"><h2>프로젝트 파이프라인</h2><div id="pjs"></div></section>
+  <section class="card"><h2>사내 메신저</h2><ul id="log"></ul></section>
+  <section class="card"><h2>직원 정보</h2><div id="who"></div><div class="roster" id="roster"></div></section>
+</div>
+<p class="foot" id="foot"></p>
+</div>
+<script id="state" type="application/json">{"generated_at": "2026-12-16T22:19:34+00:00", "events": [{"t": "2026-12-16T22:19:34+00:00", "type": "note", "who": "ceo", "text": "가상 오피스 개관! 이제 회사의 모든 일이 화면에 기록됩니다."}]}</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- world layout (percent of floor) ---------- */
+const ROOMS={
+  ceo:{n:'대표실',x:1,y:2,w:20,h:40,c:'#e9d6c4'},
+  meet:{n:'회의실',x:22,y:2,w:34,h:40,c:'#cfd9e6'},
+  qa:{n:'품질관리실',x:57,y:2,w:20,h:40,c:'#d6d3e8'},
+  pm:{n:'경영지원실',x:78,y:2,w:21,h:40,c:'#e6dcc9'}
+};
+const STAFF=[
+  {id:'ceo',n:'대표',r:'대표 · 총괄 PD',c:'#e8743b',hair:'#3a2a20',room:'ceo',d:'회장의 지시를 받아 부서에 일을 나누고, 회의를 주재하고, 결과를 보고합니다.'},
+  {id:'planner',n:'기획팀장',r:'기획팀',c:'#f2b134',hair:'#5a3b22',d:'트렌드 조사, 아이디어 발굴, 기획안 작성.'},
+  {id:'writer',n:'작가팀장',r:'작가팀',c:'#3f8fd2',hair:'#1f1f2a',d:'기획안을 바탕으로 대본과 내레이션을 씁니다.'},
+  {id:'director',n:'연출감독',r:'연출팀',c:'#d9534f',hair:'#2b1d14',d:'콘티, 샷 리스트, AI 영상 생성 프롬프트를 만듭니다.'},
+  {id:'art-director',n:'아트디렉터',r:'아트팀',c:'#b565c9',hair:'#c46a3a',d:'색상, 자막 스타일, 썸네일 시안을 정합니다.'},
+  {id:'editor',n:'편집감독',r:'편집팀',c:'#2bb3a5',hair:'#3b3b3b',d:'편집 구성표, 자막 파일, 음악·효과음 큐를 만듭니다.'},
+  {id:'marketer',n:'마케팅팀장',r:'마케팅팀',c:'#ff7fa8',hair:'#6b3a2a',d:'제목, 설명, 태그, 업로드 계획을 짭니다.'},
+  {id:'qa-reviewer',n:'QA팀장',r:'품질관리팀',c:'#56679c',hair:'#222',room:'qa',d:'단계마다 점수를 매겨 승인하거나 반려합니다.'},
+  {id:'pm',n:'PM',r:'경영지원팀',c:'#8a6a4f',hair:'#2a2a2a',room:'pm',d:'업무 보드, 회의록, 일정을 관리합니다.'}
+];
+const DEPTS=STAFF.filter(s=>!s.room);
+DEPTS.forEach((s,i)=>{ROOMS[s.id]={n:s.r,x:1+i*16.4,y:54,w:15.6,h:44,c:mix(s.c,'#ffffff',.78)};s.room=s.id});
+const BY=Object.fromEntries(STAFF.map(s=>[s.id,s]));
+const CORR=48;
+const STAGES=['기획','대본','콘티·아트','편집·마케팅','최종검수','납품'];
+const SHORT=['기획','대본','콘티','편집','검수','납품'];
+const STAGE_OF={planner:'기획',writer:'대본',director:'콘티·아트','art-director':'콘티·아트',editor:'편집·마케팅',marketer:'편집·마케팅'};
+
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+
+/* home spot = in front of own desk */
+function home(s){const R=ROOMS[s.room];return{x:R.x+R.w*(s.id==='ceo'?.5:.5),y:R.y+R.h*.78}}
+const T=ROOMS.meet, TC={x:T.x+T.w/2,y:T.y+T.h*.52};
+function seat(i){const a=-Math.PI/2+i*2*Math.PI/STAFF.length;return{x:TC.x+Math.cos(a)*T.w*.36,y:TC.y+Math.sin(a)*T.h*.33+5}}
+const QA_DROP={x:ROOMS.qa.x+ROOMS.qa.w*.3,y:ROOMS.qa.y+ROOMS.qa.h*.8};
+const INBOX={x:ROOMS.pm.x+ROOMS.pm.w*.8,y:ROOMS.pm.y+ROOMS.pm.h*.35};
+
+/* ---------- draw floor ---------- */
+const F=$('floor');
+const pct=(o)=>`left:${o.x}%;top:${o.y}%;width:${o.w}%;height:${o.h}%`;
+let html='';
+html+=`<div class="it" style="left:0;top:${CORR-5}%;width:100%;height:10%;background:repeating-linear-gradient(90deg,#cfc2ab 0 4%,#d9cdb8 4% 8%)"></div>`;
+for(const [k,R] of Object.entries(ROOMS)){
+  html+=`<div class="room" style="${pct(R)};background:${R.c}"><span class="sign">${esc(R.n)}</span></div>`;
+  const top=R.y<CORR;
+  html+=`<div class="door" style="left:${R.x+R.w*.5-3}%;width:6%;top:calc(${top?R.y+R.h:R.y}% - 4px)"></div>`;
+}
+const it=(cls,x,y,w,h,ex='')=>`<div class="it ${cls}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;${ex}"></div>`;
+for(const s of STAFF){
+  if(s.id==='qa-reviewer'||s.id==='ceo'||s.id==='pm'||DEPTS.includes(s)){
+    const R=ROOMS[s.room],cx=R.x+R.w/2;
+    html+=it('rug',cx-R.w*.36,R.y+R.h*.5,R.w*.72,R.h*.42,`background:${mix(s.c,'#ffffff',.45)}`);
+    html+=it('desk',cx-R.w*.32,R.y+R.h*.42,R.w*.64,R.h*.2);
+    html+=`<div class="it mon" id="mon-${s.id}" style="left:${cx-R.w*.13}%;top:${R.y+R.h*.3}%;width:${R.w*.26}%;height:${R.h*.17}%"></div>`;
+    html+=it('pot',R.x+R.w*.82,R.y+R.h*.28,R.w*.08,R.h*.08);
+    html+=it('plant',R.x+R.w*.78,R.y+R.h*.16,R.w*.16,R.h*.16);
+  }
+}
+html+=it('shelf',ROOMS.ceo.x+2,ROOMS.ceo.y+ROOMS.ceo.h*.14,ROOMS.ceo.w*.45,ROOMS.ceo.h*.1);
+html+=it('shelf',ROOMS.pm.x+2,ROOMS.pm.y+ROOMS.pm.h*.14,ROOMS.pm.w*.4,ROOMS.pm.h*.1);
+html+=it('tray',INBOX.x-2.2,INBOX.y-2,4.4,4);
+html+=it('tbl',T.x+T.w*.18,T.y+T.h*.36,T.w*.64,T.h*.42);
+html+=`<div class="it wb" id="wb" style="left:${T.x+T.w*.3}%;top:${T.y+T.h*.12}%;width:${T.w*.62}%;height:${T.h*.2}%">회의 없음</div>`;
+F.innerHTML=html;
+
+function sprite(s){return `<svg viewBox="0 0 40 52" aria-hidden="true">
+<ellipse cx="20" cy="49" rx="12" ry="3" fill="#0004"/>
+<rect class="lg1" x="13" y="38" width="5" height="10" rx="2" fill="#3a3346"/>
+<rect class="lg2" x="22" y="38" width="5" height="10" rx="2" fill="#3a3346"/>
+<rect x="8" y="23" width="24" height="20" rx="9" fill="${s.c}"/>
+<path d="M26 24a9 9 0 0 1 6 8v4a7 7 0 0 1-6 6z" fill="#0002"/>
+<path d="M17 25l3 4 3-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="20" cy="14" r="10" fill="#f3cba6"/>
+<path d="M24 6a10 10 0 0 1 6 9h-2a8 8 0 0 0-4-6z" fill="#0001"/>
+<path d="M10 14a10 10 0 0 1 20 0c-3-4-8-5-12-4-3 1-5 2-8 4z" fill="${s.hair}"/>
+<ellipse class="eye" cx="16.5" cy="16" rx="1.4" ry="1.8" fill="#2a1f2e"/>
+<ellipse class="eye" cx="23.5" cy="16" rx="1.4" ry="1.8" fill="#2a1f2e"/>
+<path d="M18 20.5q2 1.5 4 0" fill="none" stroke="#b5654a" stroke-width="1.2" stroke-linecap="round"/>
+</svg>`}
+
+const A={};
+for(const s of STAFF){
+  const d=document.createElement('div');
+  d.className='ag';d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label',s.n);
+  d.innerHTML=sprite(s)+`<span class="nm">${esc(s.n)}</span><div class="bub"></div><div class="typing"><i>●</i><i>●</i><i>●</i></div>`;
+  F.appendChild(d);
+  A[s.id]={el:d,s,x:0,y:0};
+  d.addEventListener('click',()=>select(s.id));
+  d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(s.id)}});
+}
+
+
+/* ---------- engine ---------- */
+const S={mode:'real',idx:0,speed:1,paused:false,sel:'ceo'};
+let fast=false,token=0;
+const W={};
+function reset(){
+  W.projects={};W.meeting=null;W.log=[];W.clock=null;
+  for(const s of STAFF){W[s.id]={status:'대기',task:'—',said:'—',sub:0,ok:0,bad:0};}
+  for(const id in A){const p=home(A[id].s);place(id,p.x,p.y);A[id].el.classList.remove('work','walk');$('mon-'+id)?.classList.remove('on')}
+  F.querySelectorAll('.folder,.doc,.stamp').forEach(e=>e.remove());
+  $('wb').textContent='회의 없음';
+}
+function place(id,x,y,ms=0){const a=A[id];a.x=x;a.y=y;const st=a.el.style;st.transition=ms&&!fast?`left ${ms}ms linear,top ${ms}ms linear`:'none';st.left=x+'%';st.top=y+'%';a.el.classList.toggle('er',x>80);a.el.classList.toggle('el',x<14)}
+async function sleep(ms){if(fast)return;let t=0;while(t<ms){await new Promise(r=>setTimeout(r,50));if(!S.paused)t+=50*S.speed}}
+async function leg(id,x,y){const a=A[id];const dx=x-a.x,dy=y-a.y,dist=Math.hypot(dx,dy*0.7);if(dist<.3)return;
+  if(Math.abs(dx)>.5)a.el.classList.toggle('left',dx<0);
+  const ms=dist*45;place(id,x,y,ms/S.speed);await sleep(ms)}
+async function walk(id,x,y){const a=A[id];if(fast){place(id,x,y);return}
+  a.el.classList.add('walk');
+  const same=Math.abs(a.y-y)<14&&(a.y<CORR)===(y<CORR)&&Math.abs(a.x-x)<18;
+  if(!same){await leg(id,a.x,CORR);await leg(id,x,CORR)}
+  await leg(id,x,y);a.el.classList.remove('walk')}
+const bubT={};
+async function say(id,text,ms=2600,wait=true){
+  W[id].said=text;const b=A[id].el.querySelector('.bub');
+  if(fast)return;
+  b.textContent=text.length>70?text.slice(0,68)+'…':text;b.classList.add('show');
+  clearTimeout(bubT[id]);bubT[id]=setTimeout(()=>b.classList.remove('show'),ms/S.speed+400);
+  if(wait)await sleep(ms)}
+function setWork(id,on){A[id].el.classList.toggle('work',on);$('mon-'+id)?.classList.toggle('on',on)}
+async function fly(from,to,cls='doc'){if(fast)return;const d=document.createElement('div');d.className=cls;d.style.left=from.x+'%';d.style.top=from.y+'%';F.appendChild(d);
+  await new Promise(r=>requestAnimationFrame(r));const ms=900;d.style.transition=`left ${ms/S.speed}ms ease-in-out,top ${ms/S.speed}ms ease-in-out`;d.style.left=to.x+'%';d.style.top=to.y+'%';await sleep(ms);d.remove()}
+async function stamp(v){if(fast)return;const d=document.createElement('div');d.className='stamp';const ok=v!=='반려';d.textContent=v==='조건부승인'?'조건부 승인':v;d.style.color=d.style.borderColor=ok?'#1f8a5f':'#d0343a';
+  d.style.left=(ROOMS.qa.x+ROOMS.qa.w/2)+'%';d.style.top=(ROOMS.qa.y+ROOMS.qa.h*.5)+'%';F.appendChild(d);
+  await new Promise(r=>requestAnimationFrame(r));d.classList.add('show');await sleep(1400);d.remove()}
+function folders(){F.querySelectorAll('.folder').forEach(e=>e.remove());
+  const open=Object.values(W.projects).filter(p=>p.stage!=='납품');
+  open.forEach((p,i)=>{const d=document.createElement('div');d.className='folder';d.title=p.id;
+    const s=p.status==='검수대기'?{x:QA_DROP.x+4+i*1.5,y:QA_DROP.y-14}:p.owner&&p.status!=='승인'?{x:home(BY[p.owner]).x+5,y:ROOMS[BY[p.owner].room].y+ROOMS[BY[p.owner].room].h*.47}:{x:INBOX.x+i*.6,y:INBOX.y-i*.6};
+    d.style.left=s.x+'%';d.style.top=s.y+'%';F.appendChild(d)})}
+
+function nm(id){return BY[id]?.n||id||'회사'}
+function addLog(e,text){W.log.unshift({t:e.t,who:e.who||(e.type.startsWith('meeting')||e.type.startsWith('project')?'pm':'ceo'),text});if(W.log.length>80)W.log.pop()}
+const DAYS=['일','월','화','수','목','금','토'];
+function fmt(t,short){const d=new Date(t);if(isNaN(d))return'';const hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return short?hm:`${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS[d.getDay()]}) ${hm}`}
+
+async function play(e){
+  if(e.t)W.clock=e.t;
+  const p=e.project&&(W.projects[e.project]||(W.projects[e.project]={id:e.project,title:e.title||e.project,stage:'기획',status:'접수',bad:0}));
+  const who=e.who&&A[e.who]?e.who:null;
+  switch(e.type){
+  case'meeting_start':{W.meeting=e.kind==='weekly'?'주간 전체 회의':'일일 스탠드업';addLog(e,`${W.meeting} 시작${e.text?' — '+e.text:''}`);$('wb').textContent=`${W.meeting}\n${e.text||'안건: 진행 상황 보고, 업무 배정'}`;render();
+    for(const id in A)setWork(id,false);
+    await Promise.all(STAFF.map((s,i)=>{const q=seat(i);return walk(s.id,q.x,q.y)}));
+    await say('ceo',e.text||'자, 회의 시작합시다.');break}
+  case'report':addLog(e,e.text);render();if(who)await say(who,e.text,3000);break;
+  case'meeting_end':addLog(e,`${W.meeting||'회의'} 종료${e.text?' — '+e.text:''}`);await say('ceo',e.text||'오늘도 잘 부탁합니다!',1800);
+    W.meeting=null;$('wb').textContent='회의 없음';render();
+    await Promise.all(STAFF.map(s=>{const q=home(s);return walk(s.id,q.x,q.y)}));
+    for(const s of STAFF)if(W[s.id].status==='작업중')setWork(s.id,true);break;
+  case'project_new':p.title=e.title||p.title;addLog(e,`새 의뢰 접수: ${p.title}${e.text?' — '+e.text:''}`);folders();render();await say('pm',`새 의뢰 들어왔습니다: ${p.title}`);break;
+  case'delegate':{if(!who)break;p&&(p.stage=e.stage||STAGE_OF[who]||p.stage,p.status='진행중',p.owner=who);
+    W[who].status='작업중';W[who].task=`${e.project||''} ${e.stage||''} ${e.text||''}`.trim();
+    addLog({...e,who:'ceo'},`${nm(who)}에게 ${e.stage||'업무'} 배정${e.text?': '+e.text:''}`);render();
+    const from=W.meeting?A.ceo:home(BY.ceo),to=W.meeting?A[who]:home(BY[who]);
+    say('ceo',`${nm(who)}님, ${e.stage||'이 일'} 부탁해요`,1600,false);await fly({x:from.x,y:from.y-6},{x:to.x,y:to.y-6});
+    if(!W.meeting)setWork(who,true);folders();await sleep(500);break}
+  case'submit':{if(!who)break;W[who].status='제출함';W[who].sub++;setWork(who,false);p&&(p.status='검수대기');
+    addLog(e,`${e.file||'산출물'} 제출${e.text?' — '+e.text:''}`);render();
+    if(!W.meeting){A[who].el.classList.add('carry');await walk(who,QA_DROP.x+(Math.random()*4-2),QA_DROP.y);folders();await say(who,`${e.file||'산출물'} 제출합니다!`,1400);const h=home(BY[who]);walk(who,h.x,h.y).then(()=>{if(W[who].status==='제출함')W[who].status='대기'})}
+    else{folders();await say(who,`${e.file||'산출물'} 제출했습니다`,1400)}
+    W.qaQueue=(W.qaQueue||0)+1;break}
+  case'review':{const v=e.verdict||'승인';const ok=v!=='반려';const qa=who||'qa-reviewer';
+    addLog({...e,who:qa},`${e.project||''} ${e.stage||''} 검수 → ${v==='조건부승인'?'조건부 승인':v}${e.text?' — '+e.text:''}`);
+    if(p){p.status=ok?'승인':'반려';if(ok){const i=STAGES.indexOf(e.stage||p.stage);if(i>=0)p.stage=STAGES[Math.min(i+1,5)];p.owner=null}else p.bad++}
+    const owner=Object.keys(STAGE_OF).filter(k=>STAGE_OF[k]===(e.stage||'')); owner.forEach(o=>{if(ok){W[o].ok++;W[o].status='대기';W[o].task='—'}else{W[o].bad++;W[o].status='수정중'}});
+    W[qa].status='검수중';setWork(qa,true);render();await sleep(600);setWork(qa,false);await stamp(v);W[qa].status='대기';
+    await say(qa,e.text||(ok?'좋습니다. 승인!':'다시 해 주세요.'),2200);folders();render();break}
+  case'project_done':if(p){p.stage='납품';p.status='완료'}addLog(e,`🎬 납품 완료: ${p?p.title:''}`.replace('🎬 ',''));folders();render();await say('ceo',`${p?p.title:'프로젝트'} 납품 완료! 수고 많았어요`,2600);break;
+  case'idea':case'note':default:addLog(e,e.text||e.type);render();if(who)await say(who,e.text||'',2400);
+  }
+  render();
+}
+
+/* ---------- panels ---------- */
+function render(){
+  $('clock').textContent=W.clock?fmt(W.clock):'기록 없음';
+  const chip=$('chip');chip.textContent=W.meeting?`${W.meeting} 진행 중`:S.idx>=EV().length?(EV().length?'최신 상태':'기록 없음'):'근무 중';chip.classList.toggle('live',!!W.meeting);
+  const ps=Object.values(W.projects);
+  $('pjs').innerHTML=ps.length?ps.slice().reverse().map(p=>{const ci=STAGES.indexOf(p.stage);
+    return `<div class="pj"><b>${esc(p.title)}</b><small>${esc(p.id)} · ${esc(p.status)}${p.bad?` · 반려 ${p.bad}회`:''}</small><div class="steps">${STAGES.map((s,i)=>`<span class="${i<ci||p.stage==='납품'?'d':i===ci?(p.status==='반려'?'x':'c'):''}" title="${esc(s)}">${esc(SHORT[i])}</span>`).join('')}</div></div>`}).join(''):'<p class="empty">진행 중인 프로젝트가 없습니다.</p>';
+  $('log').innerHTML=W.log.length?W.log.map(l=>{const s=BY[l.who];return `<li><span class="who" style="color:${s?s.c:'#fff'}">${esc(nm(l.who))}</span><time>${esc(fmt(l.t,true))}</time><p>${esc(l.text)}</p></li>`}).join(''):'<li class="empty">아직 메시지가 없습니다.</li>';
+  const s=BY[S.sel],w=W[S.sel];
+  $('who').innerHTML=`<p style="margin:0 0 8px"><span class="sw" style="background:${s.c}"></span><b>${esc(s.n)}</b> · ${esc(s.r)}</p><p style="margin:0 0 8px;color:var(--dim)">${esc(s.d)}</p>`+
+    [['상태',w.status],['지금 하는 일',w.task],['마지막 발언',w.said],['제출',w.sub+'건'],['승인 / 반려',`${w.ok} / ${w.bad}`]].map(([k,v])=>`<div class="row"><span>${k}</span><span>${esc(v)}</span></div>`).join('');
+  document.querySelectorAll('.ag').forEach(el=>el.classList.remove('sel'));A[S.sel].el.classList.add('sel');
+}
+function select(id){S.sel=id;render();snap()}
+$('roster').innerHTML=STAFF.map(s=>`<button data-id="${s.id}"><span class="sw" style="background:${s.c}"></span>${esc(s.n)}</button>`).join('');
+$('roster').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)});
+
+/* ---------- data ---------- */
+let REAL={events:[]};
+try{REAL=JSON.parse($('state').textContent)||REAL}catch(err){}
+const DEMO=(()=>{const d='2026-12-17T',z=':00+09:00',P='P-SAMPLE-latte',L=[
+ ['08:51','meeting_start',{kind:'daily',text:'일일 스탠드업 시작합니다. 새 의뢰가 하나 있네요.'}],
+ ['08:52','report',{who:'pm',text:'의뢰함에 카페 신메뉴 홍보 의뢰 1건이 들어왔습니다.'}],
+ ['08:52','project_new',{project:P,title:'딸기라떼 신메뉴 쇼츠'}],
+ ['08:53','report',{who:'planner',text:'오늘 기획안 바로 착수 가능합니다. 겨울 딸기 시즌 트렌드 조사해 볼게요.'}],
+ ['08:53','report',{who:'marketer',text:'딸기 시즌 쇼츠는 12월 후반 조회수가 좋습니다. 업로드는 주말 오전 추천.'}],
+ ['08:54','report',{who:'qa-reviewer',text:'검수 대기 건 없습니다. 기획안 들어오면 바로 보겠습니다.'}],
+ ['08:55','delegate',{who:'planner',project:P,stage:'기획',text:'30초 9:16, 타깃 20대'}],
+ ['08:56','meeting_end',{text:'오늘 목표: 대본까지 승인!'}],
+ ['09:20','submit',{who:'planner',project:P,file:'01_기획안.md',text:'훅: 딸기 단면 슬로모션'}],
+ ['09:24','review',{who:'qa-reviewer',project:P,stage:'기획',verdict:'승인',text:'타깃·훅 모두 명확합니다. 4.5점, 승인!'}],
+ ['09:25','delegate',{who:'writer',project:P,stage:'대본',text:'기획안 기준 30초 대본'}],
+ ['09:50','submit',{who:'writer',project:P,file:'02_대본.md',text:'씬 6개, 31초'}],
+ ['09:54','review',{who:'qa-reviewer',project:P,stage:'대본',verdict:'반려',text:'훅이 4초째에 나옵니다. 첫 문장을 줄여 주세요.'}],
+ ['09:55','delegate',{who:'writer',project:P,stage:'대본',text:'QA 피드백 반영 — 훅을 첫 2초로'}],
+ ['10:10','submit',{who:'writer',project:P,file:'02_대본.md',text:'수정본, 29초'}],
+ ['10:13','review',{who:'qa-reviewer',project:P,stage:'대본',verdict:'승인',text:'훅 2초 안에 들어왔네요. 승인!'}],
+ ['10:14','delegate',{who:'director',project:P,stage:'콘티·아트',text:'컷 10개 내외, 영상 생성 프롬프트 포함'}],
+ ['10:14','delegate',{who:'art-director',project:P,stage:'콘티·아트',text:'딸기 핑크 팔레트, 썸네일 시안 3개'}],
+ ['10:40','submit',{who:'art-director',project:P,file:'04_아트.md',text:'팔레트 5색, 썸네일 3안'}],
+ ['10:48','submit',{who:'director',project:P,file:'03_콘티.md',text:'컷 11개, 합계 29초'}],
+ ['10:52','review',{who:'qa-reviewer',project:P,stage:'콘티·아트',verdict:'조건부승인',text:'컷7 프롬프트에 화면비를 넣어 주세요. 조건부 승인.'}],
+ ['10:53','delegate',{who:'editor',project:P,stage:'편집·마케팅',text:'타임라인, 자막 SRT, 음악 큐'}],
+ ['10:53','delegate',{who:'marketer',project:P,stage:'편집·마케팅',text:'제목 5안, 설명, 태그'}],
+ ['11:15','submit',{who:'marketer',project:P,file:'06_마케팅.md',text:'추천 제목: 올겨울 첫 딸기라떼'}],
+ ['11:22','submit',{who:'editor',project:P,file:'05_편집.md',text:'자막.srt 포함'}],
+ ['11:26','review',{who:'qa-reviewer',project:P,stage:'편집·마케팅',verdict:'승인',text:'타임코드 일치, SRT 형식 정상. 승인!'}],
+ ['11:30','review',{who:'qa-reviewer',project:P,stage:'최종검수',verdict:'승인',text:'전체 패키지 최종 승인합니다.'}],
+ ['11:31','project_done',{project:P}],
+ ['11:32','note',{who:'ceo',text:'회장님께 납품 패키지 보고 올렸습니다.'}]
+];return L.map(([h,type,o])=>({t:d+h+z,type,...o}))})();
+const EV=()=>S.mode==='demo'?DEMO:REAL.events;
+
+async function run(from=0){
+  const my=++token;reset();S.idx=0;render();
+  fast=true;while(S.idx<from&&S.idx<EV().length){await play(EV()[S.idx]);S.idx++}fast=false;
+  for(const id in A){const p=home(A[id].s);if(!W.meeting)place(id,p.x,p.y)}
+  for(const s of STAFF)setWork(s.id,W[s.id].status==='작업중'&&!W.meeting);
+  if(W.meeting)STAFF.forEach((s,i)=>{const q=seat(i);place(s.id,q.x,q.y)});
+  folders();render();
+  while(S.idx<EV().length){if(my!==token)return;await play(EV()[S.idx]);if(my!==token)return;S.idx++;snap();await sleep(700)}
+  render();if(my!==token)return;
+  idle(my);
+}
+async function idle(my){const lines=['다음 회의 준비 중','교훈 파일 다시 읽는 중','레퍼런스 찾아보는 중','커피 한 잔','의뢰함 확인 중'];
+  while(my===token){await sleep(6000);if(my!==token)return;const s=STAFF[Math.floor(Math.random()*STAFF.length)];if(W[s.id].status!=='작업중')say(s.id,lines[Math.floor(Math.random()*lines.length)],2200,false)}}
+
+function banner(){const b=$('banner');
+  if(S.mode==='demo'){b.hidden=false;b.textContent=REAL.events.length?'샘플 하루(딸기라떼 쇼츠 제작)를 보여주는 중입니다. 지금까지의 실제 기록은 “실제 보기”를 누르세요.':'아직 실제 회사 기록이 없어 샘플 하루(딸기라떼 쇼츠 제작)를 보여주고 있습니다. 첫 회의나 제작이 끝나면 실제 기록이 재생됩니다.'}
+  else b.hidden=true;
+  $('mode').textContent=S.mode==='demo'?'실제 보기':'샘플 보기';$('mode').disabled=S.mode==='demo'&&!REAL.events.length;
+  $('foot').textContent=REAL.generated_at?`실제 기록 ${REAL.events.length}건 · 마지막 갱신 ${fmt(REAL.generated_at)}`:'실제 기록 0건';}
+function setSpeed(v){S.speed=v;[1,2,4].forEach(n=>$('sp'+n).setAttribute('aria-pressed',String(n===v)));snap()}
+[1,2,4].forEach(n=>$('sp'+n).addEventListener('click',()=>setSpeed(n)));
+$('play').addEventListener('click',()=>{S.paused=!S.paused;$('play').textContent=S.paused?'재생':'일시정지';$('play').setAttribute('aria-pressed',String(S.paused));});
+$('restart').addEventListener('click',()=>run(0));
+$('skip').addEventListener('click',()=>run(EV().length));
+$('mode').addEventListener('click',()=>{S.mode=S.mode==='demo'?'real':'demo';banner();run(0);snap()});
+function snap(){window.claude?.hot?.snapshot?.(()=>({mode:S.mode,idx:S.idx,speed:S.speed,sel:S.sel}))}
+function start(d){d=d||{};const rich=REAL.events.some(e=>e.type==='meeting_start'||e.type==='project_new');S.mode=d.mode||(rich?'real':'demo');if(S.mode==='real'&&!REAL.events.length)S.mode='demo';
+  S.sel=BY[d.sel]?d.sel:'ceo';setSpeed([1,2,4].includes(d.speed)?d.speed:1);banner();run(Math.max(0,(d.idx|0)));}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
