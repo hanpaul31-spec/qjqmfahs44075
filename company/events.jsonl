@@ -15,3 +15,4 @@
 {"t": "2026-12-16T22:59:53+00:00", "type": "submit", "who": "writer", "project": "P-20261216-yearend-types", "file": "02_대본.md", "text": "수정본: 137음절, 녹음 4.5음절/초 기준"}
 {"t": "2026-12-16T22:59:53+00:00", "type": "delegate", "who": "director", "project": "P-20261216-yearend-types", "stage": "콘티·아트", "text": "C1~C6 콘티와 Google Flow 프롬프트"}
 {"t": "2026-12-16T22:59:53+00:00", "type": "delegate", "who": "art-director", "project": "P-20261216-yearend-types", "stage": "콘티·아트", "text": "캐릭터 4종 참조 이미지·단체 이미지 2장·썸네일 3안"}
+{"t": "2026-12-16T23:04:21+00:00", "type": "submit", "who": "art-director", "project": "P-20261216-yearend-types", "file": "04_아트.md", "text": "캐릭터 4종 설정·참조 프롬프트, 단체 이미지 2장, 썸네일 3안"}
