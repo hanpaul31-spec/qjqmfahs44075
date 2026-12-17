@@ -48,3 +48,6 @@
 {"t": "2026-12-17T08:44:32+00:00", "type": "delegate", "who": "editor", "project": "P-20261217-kids-channel", "stage": "기획", "text": "타당성 검토: 목소리·노래·편집 작업량"}
 {"t": "2026-12-17T08:44:32+00:00", "type": "delegate", "who": "marketer", "project": "P-20261217-kids-channel", "stage": "기획", "text": "타당성 검토: 프로그램 가격 조사·수익 현실성"}
 {"t": "2026-12-17T08:44:32+00:00", "type": "delegate", "who": "qa-reviewer", "project": "P-20261217-kids-channel", "stage": "기획", "text": "타당성 검토: 정책·저작권·표현 리스크"}
+{"t": "2026-12-17T08:47:28+00:00", "type": "report", "who": "art-director", "text": "조건부 가치 있음. 타롱 설정이 고정관념 위험 높음. 이미지 정규 월 208~312회 생성 필요"}
+{"t": "2026-12-17T08:47:51+00:00", "type": "report", "who": "editor", "text": "조건부 가치 있음. 편집 툴은 무료로 충분. 최대 리스크는 같은 멜로디에 매 편 다른 가사 맞추기"}
+{"t": "2026-12-17T08:47:51+00:00", "type": "report", "who": "planner", "text": "조건부. 시장 포화, 키즈 광고 단가 최저. 저비용 실험 겸 캐릭터 IP 검증일 때만 가치"}
