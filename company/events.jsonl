@@ -37,3 +37,4 @@
 {"t": "2026-12-16T23:26:21+00:00", "type": "submit", "who": "editor", "project": "P-20261216-yearend-types", "file": "05_편집.md", "text": "납품 전 수정 5건, 자막 시각 변동 없음"}
 {"t": "2026-12-16T23:27:00+00:00", "type": "project_done", "project": "P-20261216-yearend-types"}
 {"t": "2026-12-16T23:27:00+00:00", "type": "note", "who": "ceo", "text": "첫 작품 납품 완료! 회장님 결재 7건 대기 중"}
+{"t": "2026-12-17T06:26:33+00:00", "type": "project_cancel", "project": "P-20261216-yearend-types", "text": "회장 지시로 폐기"}

@@ -10,6 +10,7 @@
   scripts/log_event.py submit --who writer --project P-20261217-latte --file 02_대본.md --text "대본 제출"
   scripts/log_event.py review --who qa-reviewer --project P-20261217-latte --stage 대본 --verdict 반려 --text "훅이 3초를 넘음"
   scripts/log_event.py project_done --project P-20261217-latte
+  scripts/log_event.py project_cancel --project P-20261217-latte --text "회장 지시로 폐기"
   scripts/log_event.py meeting_end
   scripts/log_event.py note --who ceo --text "회장님께 결재 요청 올림"
 
@@ -20,7 +21,7 @@ verdict: 승인 조건부승인 반려
 import argparse, json, pathlib, datetime
 
 TYPES = ["meeting_start", "report", "meeting_end", "project_new", "delegate",
-         "submit", "review", "project_done", "idea", "note"]
+         "submit", "review", "project_done", "project_cancel", "idea", "note"]
 p = argparse.ArgumentParser()
 p.add_argument("type", choices=TYPES)
 for f in ["who", "project", "title", "stage", "verdict", "file", "kind", "text"]:

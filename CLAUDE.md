@@ -38,6 +38,7 @@ company/
   board.md             전사 업무 보드 (칸반)
   inbox/               회장의 의뢰서 (새 파일 = 새 의뢰)
   projects/<ID>/       프로젝트별 산출물
+  archive/<ID>/        폐기된 프로젝트 보관 (회장 지시 시 이동)
   meetings/            회의록 (일일 스탠드업, 주간 회의)
   memory/교훈.md       회고에서 나온 교훈 — 모든 직원이 작업 전 읽는다
   events.jsonl         회사 이벤트 기록 (가상 오피스가 재생)
@@ -70,6 +71,7 @@ office/index.html      가상 오피스 — 회사를 게임 화면처럼 보여
 | 산출물 제출 | `log_event.py submit --who <에이전트> --project <ID> --file <파일명> --text "요약"` |
 | QA 판정 | `log_event.py review --who qa-reviewer --project <ID> --stage <단계> --verdict 승인\|조건부승인\|반려 --text "사유"` |
 | 납품 완료 | `log_event.py project_done --project <ID>` |
+| 프로젝트 폐기 | `log_event.py project_cancel --project <ID> --text "사유"` |
 | 아이디어 제안 / 기타 | `log_event.py idea\|note --who <에이전트> --text "..."` |
 
 단계 이름은 `기획`, `대본`, `콘티·아트`, `편집·마케팅`, `최종검수` 중 하나를 쓴다.
