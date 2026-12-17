@@ -63,7 +63,7 @@ office/index.html      가상 오피스 — 회사를 게임 화면처럼 보여
 
 | 언제 | 명령 |
 |---|---|
-| 회의 시작 | `log_event.py meeting_start --kind daily\|weekly --text "안건 한 줄"` |
+| 회의 시작 | `log_event.py meeting_start --kind daily\|weekly\|review --text "안건 한 줄"` |
 | 회의에서 부서 보고 | `log_event.py report --who <에이전트> --text "보고 한두 문장"` |
 | 회의 끝 | `log_event.py meeting_end --text "오늘 목표 한 줄"` |
 | 새 프로젝트 접수 | `log_event.py project_new --project <ID> --title "제목"` |

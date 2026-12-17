@@ -39,3 +39,12 @@
 {"t": "2026-12-16T23:27:00+00:00", "type": "note", "who": "ceo", "text": "첫 작품 납품 완료! 회장님 결재 7건 대기 중"}
 {"t": "2026-12-17T06:26:33+00:00", "type": "project_cancel", "project": "P-20261216-yearend-types", "text": "회장 지시로 폐기"}
 {"t": "2026-12-17T08:40:33+00:00", "type": "note", "who": "ceo", "text": "폐기 사유: 대형 프로젝트 2건 우선. 회장님 설명 기다리는 중"}
+{"t": "2026-12-17T08:43:26+00:00", "type": "project_new", "project": "P-20261217-kids-channel", "title": "키즈 교육 숏츠 채널 뿌리링·타롱·미미", "text": "대형 프로젝트 1번, 타당성 검토"}
+{"t": "2026-12-17T08:43:27+00:00", "type": "meeting_start", "kind": "review", "text": "키즈채널 타당성 검토: 가치, 필요 프로그램, 비용"}
+{"t": "2026-12-17T08:44:32+00:00", "type": "delegate", "who": "planner", "project": "P-20261217-kids-channel", "stage": "기획", "text": "타당성 검토: 시장성·경쟁·수익 구조"}
+{"t": "2026-12-17T08:44:32+00:00", "type": "delegate", "who": "writer", "project": "P-20261217-kids-channel", "stage": "기획", "text": "타당성 검토: 파일럿 대본 품질·작업량"}
+{"t": "2026-12-17T08:44:32+00:00", "type": "delegate", "who": "director", "project": "P-20261217-kids-channel", "stage": "기획", "text": "타당성 검토: 편당 클립 수·월 생성량·툴 기능"}
+{"t": "2026-12-17T08:44:32+00:00", "type": "delegate", "who": "art-director", "project": "P-20261217-kids-channel", "stage": "기획", "text": "타당성 검토: 캐릭터 감수성·이미지 자산 수량"}
+{"t": "2026-12-17T08:44:32+00:00", "type": "delegate", "who": "editor", "project": "P-20261217-kids-channel", "stage": "기획", "text": "타당성 검토: 목소리·노래·편집 작업량"}
+{"t": "2026-12-17T08:44:32+00:00", "type": "delegate", "who": "marketer", "project": "P-20261217-kids-channel", "stage": "기획", "text": "타당성 검토: 프로그램 가격 조사·수익 현실성"}
+{"t": "2026-12-17T08:44:32+00:00", "type": "delegate", "who": "qa-reviewer", "project": "P-20261217-kids-channel", "stage": "기획", "text": "타당성 검토: 정책·저작권·표현 리스크"}
