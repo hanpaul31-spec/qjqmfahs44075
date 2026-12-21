@@ -99,3 +99,4 @@
 {"t": "2026-12-21T06:23:59+00:00", "type": "delegate", "who": "director", "project": "P-20261221-how-it-works", "stage": "콘티·아트", "text": "타임보드 수정: 마지막 컷이 1번 컷과 이어지게"}
 {"t": "2026-12-21T06:23:59+00:00", "type": "delegate", "who": "writer", "project": "P-20261221-how-it-works", "stage": "대본", "text": "⑤ '최신 기술' → '요즘 기술'"}
 {"t": "2026-12-21T06:24:22+00:00", "type": "submit", "who": "writer", "project": "P-20261221-how-it-works", "file": "02_대본_1편역사.md", "text": "⑤ '요즘 기술'로 수정, ④ 회장 예외 결정 기록."}
+{"t": "2026-12-21T06:28:18+00:00", "type": "submit", "who": "director", "project": "P-20261221-how-it-works", "file": "03_타임보드_1편역사.md", "text": "타임보드 1차 수정: 끝 컷이 첫 컷과 같은 순간으로 이어지는 루프(정지 화면 삭제). 회장 결정 3건 대기."}
