@@ -113,3 +113,5 @@
 {"t": "2026-12-21T07:45:35+00:00", "type": "submit", "who": "marketer", "project": "P-20261221-how-it-works", "file": "06_그림체트렌드.md", "text": "2D 플랫 단면도풍 추천, 남색 바탕 유지 권고"}
 {"t": "2026-12-21T07:45:35+00:00", "type": "note", "who": "ceo", "text": "그림체 A안(2D 단면도풍·남색) 확정, 1편 영상 v1 렌더 완료"}
 {"t": "2026-12-21T07:45:35+00:00", "type": "submit", "who": "editor", "project": "P-20261221-how-it-works", "file": "1편_엘리베이터역사편_v1.mp4", "text": "50초 그래픽 시뮬레이션 v1, 자막·합성 음악/효과음, 끝-처음 루프"}
+{"t": "2026-12-21T07:51:40+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261221-how-it-works", "stage": "최종검수", "verdict": "조건부승인", "text": "자막 선 겹침·14.9초 깜빡임·설명란 출처·단정형 제목 수정 조건"}
+{"t": "2026-12-21T07:51:40+00:00", "type": "submit", "who": "ceo", "project": "P-20261221-how-it-works", "file": "1편_엘리베이터역사편_v2.mp4", "text": "QA 필수 M1~M4 반영본"}

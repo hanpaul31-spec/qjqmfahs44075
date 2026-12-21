@@ -71,6 +71,7 @@ function subtitle(t){
   for(const [a,b,lines] of S){ if(t>=a&&t<b){
     const op=Math.min(seg(t,a,a+0.08),1-seg(t,b-0.08,b));
     let g="",y0= lines.length==1?1480:1440;
+    const bh=lines.length*72+40; g+=`<rect x="60" y="${y0-58}" width="960" height="${bh}" rx="22" fill="#000" opacity="${0.55*op}"/>`;
     lines.forEach((l,i)=>g+=txt(540,y0+i*72,l,56,"#fff",{stroke:"#000",sw:8,op}));
     return g;} }
   return "";
@@ -446,11 +447,10 @@ function S(t){ // 장면 레이어
     return g;
   }
   // ② 고대 (5.8–15)
-  if(t<8.4) return ancientWide(t);
-  if(t<8.6) return `<rect width="1080" height="1920" fill="${P.bg}"/>`;
+  if(t<8.6) return ancientWide(t);
   if(t<10.5) return handsClose(t,false);
   if(t<15.0){ let o=d1(t); if(t<10.8) o=handsClose(t,false)+`<g opacity="${seg(t,10.5,10.8)}">${o}</g>`;
-    if(t>=14.9) o+=`<rect width="1080" height="1920" fill="#0B1119" opacity="${seg(t,14.9,15.0)}"/>`; return o; }
+    return o; }
   // ③ 시대 압축 (15–19)
   if(t<19.0){
     const k=ez(seg(t,15.0,15.5));
