@@ -75,3 +75,5 @@
 {"t": "2026-12-21T03:26:37+00:00", "type": "submit", "who": "planner", "project": "P-20261221-how-it-works", "file": "01_기획안.md", "text": "2차 수정: QA 필수 7·권장 5 반영. 출처 원문 대조는 접속 제한으로 미완, 회장 결정 16건."}
 {"t": "2026-12-21T04:49:54+00:00", "type": "note", "who": "ceo", "project": "P-20261221-how-it-works", "text": "회장 결재: 결정 16건 권장대로 확정. 규칙 추가: 프롬프트 전에 전체 타임보드를 회장에게 먼저 보고."}
 {"t": "2026-12-21T04:49:54+00:00", "type": "delegate", "who": "qa-reviewer", "project": "P-20261221-how-it-works", "stage": "기획", "text": "기획안 2차 재검수"}
+{"t": "2026-12-21T04:52:25+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261221-how-it-works", "stage": "기획", "verdict": "조건부승인", "text": "2차: 필수 2~7·권장 5 반영 확인. 대본 착수 허용, 대본 QA 승인 전 F1~F4 출처 원문 대조 필수(F5는 대조 또는 대안 A)."}
+{"t": "2026-12-21T04:52:25+00:00", "type": "delegate", "who": "writer", "project": "P-20261221-how-it-works", "stage": "대본", "text": "1편 엘리베이터 균형추 50초 대본, 반전 본안·대안 A 두 버전"}
