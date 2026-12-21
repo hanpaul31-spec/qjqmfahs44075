@@ -94,3 +94,4 @@
 {"t": "2026-12-21T06:14:41+00:00", "type": "delegate", "who": "writer", "project": "P-20261221-how-it-works", "stage": "대본", "text": "QA 필수 수정 F1~F3 반영"}
 {"t": "2026-12-21T06:14:41+00:00", "type": "delegate", "who": "director", "project": "P-20261221-how-it-works", "stage": "콘티·아트", "text": "1편 역사편 전체 타임보드(프롬프트 없음, 회장 보고용)"}
 {"t": "2026-12-21T06:15:22+00:00", "type": "submit", "who": "writer", "project": "P-20261221-how-it-works", "file": "02_대본_1편역사.md", "text": "QA F1~F3 반영: ④ 본점 삭제, '이게 바로 ~입니다' 복원, 188음절."}
+{"t": "2026-12-21T06:18:26+00:00", "type": "submit", "who": "director", "project": "P-20261221-how-it-works", "file": "03_타임보드_1편역사.md", "text": "1편 역사편 전체 타임보드 50초: Flow 8컷, 도식 3개, 편집 그래픽 6종. 프롬프트 없음, 회장 체크 대기."}
