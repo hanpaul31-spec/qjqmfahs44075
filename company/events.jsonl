@@ -72,3 +72,4 @@
 {"t": "2026-12-21T03:17:08+00:00", "type": "delegate", "who": "qa-reviewer", "project": "P-20261221-how-it-works", "stage": "기획", "text": "기획안 검수: 사실 정확성·출처 중심"}
 {"t": "2026-12-21T03:20:26+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261221-how-it-works", "stage": "기획", "verdict": "조건부승인", "text": "반전 근거 독립 출처 부족, 시작·결말 유형 1개씩 미지정, 길이 초과, Flow가 로프를 드럼에 감는 틀린 그림 위험, 도식 모션 제작 주체 미정."}
 {"t": "2026-12-21T03:20:26+00:00", "type": "delegate", "who": "planner", "project": "P-20261221-how-it-works", "stage": "기획", "text": "QA 필수 수정 7개 반영한 기획안 2차"}
+{"t": "2026-12-21T03:26:37+00:00", "type": "submit", "who": "planner", "project": "P-20261221-how-it-works", "file": "01_기획안.md", "text": "2차 수정: QA 필수 7·권장 5 반영. 출처 원문 대조는 접속 제한으로 미완, 회장 결정 16건."}
