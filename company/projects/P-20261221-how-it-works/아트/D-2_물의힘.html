@@ -26,6 +26,9 @@
 <div id="wrap">
 <svg id="s" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
   <defs>
+    <!-- 철망 무늬용 (칸 그룹 안에서 칸과 함께 움직이므로 고정값) -->
+    <clipPath id="meshclip"><rect x="465" y="1050" width="150" height="240" rx="6"/></clipPath>
+    <!-- 반짝용 (칸 그룹 바깥이므로 칸 위치를 따라 갱신) -->
     <clipPath id="carclip"><rect id="carclipRect" x="465" y="1050" width="150" height="240" rx="6"/></clipPath>
     <!-- 꺾쇠 3개 한 묶음 (가운데 기준) -->
     <g id="chev" fill="none" stroke="#5CC8F2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
@@ -57,7 +60,7 @@
   <!-- 철망 칸 -->
   <g id="car">
     <rect x="465" y="1050" width="150" height="240" rx="6" fill="#0F1722" fill-opacity="0.85"/>
-    <g clip-path="url(#carclip)" id="mesh" stroke="#E8EDF2" stroke-width="2" opacity="0.45"></g>
+    <g clip-path="url(#meshclip)" id="mesh" stroke="#E8EDF2" stroke-width="2" opacity="0.45"></g>
     <rect x="465" y="1050" width="150" height="240" rx="6" fill="none" stroke="#E8EDF2" stroke-width="5"/>
     <line x1="465" y1="1060" x2="615" y2="1060" stroke="#A8875E" stroke-width="10"/>
     <line x1="465" y1="1280" x2="615" y2="1280" stroke="#A8875E" stroke-width="10"/>
