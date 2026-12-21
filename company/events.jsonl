@@ -98,3 +98,4 @@
 {"t": "2026-12-21T06:23:59+00:00", "type": "note", "who": "ceo", "project": "P-20261221-how-it-works", "text": "회장 체크: 요즘 기술, 위키 1곳 그대로 내보냄, 손 OK, 회생 전력 유지, 음악 A, 마지막 컷을 1번 컷과 잇기. 층 표시판은 그 뒤 재검토."}
 {"t": "2026-12-21T06:23:59+00:00", "type": "delegate", "who": "director", "project": "P-20261221-how-it-works", "stage": "콘티·아트", "text": "타임보드 수정: 마지막 컷이 1번 컷과 이어지게"}
 {"t": "2026-12-21T06:23:59+00:00", "type": "delegate", "who": "writer", "project": "P-20261221-how-it-works", "stage": "대본", "text": "⑤ '최신 기술' → '요즘 기술'"}
+{"t": "2026-12-21T06:24:22+00:00", "type": "submit", "who": "writer", "project": "P-20261221-how-it-works", "file": "02_대본_1편역사.md", "text": "⑤ '요즘 기술'로 수정, ④ 회장 예외 결정 기록."}
