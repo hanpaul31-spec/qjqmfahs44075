@@ -79,3 +79,5 @@
 {"t": "2026-12-21T04:52:25+00:00", "type": "delegate", "who": "writer", "project": "P-20261221-how-it-works", "stage": "대본", "text": "1편 엘리베이터 균형추 50초 대본, 반전 본안·대안 A 두 버전"}
 {"t": "2026-12-21T04:52:45+00:00", "type": "note", "who": "ceo", "project": "P-20261221-what-if", "text": "회장 확인: 만약에 = 과학 가정형. 원리 시뮬레이션 파일럿 뒤 착수."}
 {"t": "2026-12-21T04:53:54+00:00", "type": "delegate", "who": "planner", "project": "P-20261221-how-it-works", "stage": "대본", "text": "출처 원문 대조 F1~F5 (사이트 허용됨)"}
+{"t": "2026-12-21T04:59:31+00:00", "type": "submit", "who": "writer", "project": "P-20261221-how-it-works", "file": "02_대본.md", "text": "1편 50초 대본: 내레이션 209음절(32~38초), 반전 본안·대안 A 두 버전, 출처 대조 대기 문장 9+2."}
+{"t": "2026-12-21T04:59:31+00:00", "type": "submit", "who": "planner", "project": "P-20261221-how-it-works", "file": "01_출처대조.md", "text": "원문 대조 0건: 서브에이전트 웹 도구가 사이트에 접속 못 함. 대조 체크리스트 준비."}
