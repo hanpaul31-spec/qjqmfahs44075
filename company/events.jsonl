@@ -103,3 +103,4 @@
 {"t": "2026-12-21T07:07:56+00:00", "type": "note", "who": "ceo", "project": "P-20261221-how-it-works", "text": "회장 타임보드 확정: 연결 A, 끝 문장 어순 맞춤, 층 표시판 0초부터. 프롬프트 작성 착수."}
 {"t": "2026-12-21T07:07:56+00:00", "type": "delegate", "who": "writer", "project": "P-20261221-how-it-works", "stage": "대본", "text": "⑥ 끝 문장 '우리가 지금 타는 엘리베이터까지'로"}
 {"t": "2026-12-21T07:07:56+00:00", "type": "delegate", "who": "director", "project": "P-20261221-how-it-works", "stage": "콘티·아트", "text": "타임보드 확정본 + Flow 프롬프트 F-1~F-8 + 도식·그래픽 모션 지시"}
+{"t": "2026-12-21T07:08:21+00:00", "type": "submit", "who": "writer", "project": "P-20261221-how-it-works", "file": "02_대본_1편역사.md", "text": "⑥ 끝 문장 어순 수정, '요즘 기술' 표기 통일. 대본 확정."}
