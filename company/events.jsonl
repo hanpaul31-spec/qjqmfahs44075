@@ -67,3 +67,6 @@
 {"t": "2026-12-21T03:10:42+00:00", "type": "delegate", "who": "planner", "project": "P-20261221-what-if", "stage": "기획", "text": "일상 원리 해설 시리즈 기획안 + 1편(엘리베이터) 브리프"}
 {"t": "2026-12-21T03:13:09+00:00", "type": "project_new", "project": "P-20261221-how-it-works", "title": "일상 물건 원리 시뮬레이션"}
 {"t": "2026-12-21T03:13:09+00:00", "type": "delegate", "who": "planner", "project": "P-20261221-how-it-works", "stage": "기획", "text": "원리 시뮬레이션 시리즈 기획안 + 1편 엘리베이터 (만약에 시리즈에서 분리)"}
+{"t": "2026-12-21T03:17:08+00:00", "type": "submit", "who": "planner", "project": "P-20261221-how-it-works", "file": "01_기획안.md", "text": "「속 보이는 원리」 50초 원리 시뮬레이션. 1편: 엘리베이터는 무게를 맞추는 시소."}
+{"t": "2026-12-21T03:17:08+00:00", "type": "submit", "who": "planner", "project": "P-20261221-what-if", "file": "01_방향메모.md", "text": "만약에 = 과학 가정형으로 해석, 회장 확인 필요."}
+{"t": "2026-12-21T03:17:08+00:00", "type": "delegate", "who": "qa-reviewer", "project": "P-20261221-how-it-works", "stage": "기획", "text": "기획안 검수: 사실 정확성·출처 중심"}
