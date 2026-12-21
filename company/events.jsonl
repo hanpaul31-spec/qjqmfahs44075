@@ -104,3 +104,5 @@
 {"t": "2026-12-21T07:07:56+00:00", "type": "delegate", "who": "writer", "project": "P-20261221-how-it-works", "stage": "대본", "text": "⑥ 끝 문장 '우리가 지금 타는 엘리베이터까지'로"}
 {"t": "2026-12-21T07:07:56+00:00", "type": "delegate", "who": "director", "project": "P-20261221-how-it-works", "stage": "콘티·아트", "text": "타임보드 확정본 + Flow 프롬프트 F-1~F-8 + 도식·그래픽 모션 지시"}
 {"t": "2026-12-21T07:08:21+00:00", "type": "submit", "who": "writer", "project": "P-20261221-how-it-works", "file": "02_대본_1편역사.md", "text": "⑥ 끝 문장 어순 수정, '요즘 기술' 표기 통일. 대본 확정."}
+{"t": "2026-12-21T07:17:03+00:00", "type": "submit", "who": "director", "project": "P-20261221-how-it-works", "file": "04_프롬프트_1편역사.md", "text": "타임보드 확정본 + Flow 프롬프트 8컷, 도식 지시 3, 편집 그래픽 6. 예상 생성 약 20회."}
+{"t": "2026-12-21T07:17:03+00:00", "type": "delegate", "who": "art-director", "project": "P-20261221-how-it-works", "stage": "콘티·아트", "text": "04_아트(색·글꼴 확정) + 도식 애니메이션 D-1~D-3 HTML 완성본"}
