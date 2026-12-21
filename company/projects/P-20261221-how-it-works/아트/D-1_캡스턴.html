@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>D-1 캡스턴 기중기 (5.0초) — P-20261221-how-it-works</title>
+<!--
+  P-20261221-how-it-works 「속 보이는 원리」 1편 엘리베이터 역사편
+  도식 D-1 캡스턴 기중기 / 영상 10.5–15.5 / 본편 5.0초 (+ 앞 0.5초 첫 프레임 대기)
+  작성: 아트팀 / 2026-12-21
+  조작: 열면 0.5초 대기 후 자동 재생 → 5.0초 뒤 마지막 프레임에서 멈춤
+        클릭 / 스페이스 / R = 처음부터 다시 (0.5초 대기 포함)
+  주소 옵션: ?manual=1 (자동 재생 안 함, 클릭으로 시작) / ?scale=1 (축소 없이 1080x1920 원본 크기)
+            ?t=2.5 (그 시각 프레임에서 정지 — 검수용)
+  외부 파일·글꼴·라이브러리 없음. 소리 없음. 글자 없음.
+  원리: 밧줄은 세운 기둥(캡스턴)에 감긴다. 도르래는 밧줄이 지나가며 돌기만 한다.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  #wrap { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px;
+          transform-origin: 50% 50%; }
+  svg { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+<svg id="s" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="boxclip"><rect x="80" y="620" width="400" height="400" rx="28"/></clipPath>
+    <pattern id="ropeStripe" patternUnits="userSpaceOnUse" width="10" height="6">
+      <rect width="10" height="6" fill="#D9C49A"/>
+      <line x1="0" y1="5" x2="10" y2="5" stroke="#A88E62" stroke-width="1.6"/>
+    </pattern>
+    <!-- 위에서 본 손 아이콘 (손가락이 +y 쪽 = 막대 쪽) -->
+    <g id="hand" fill="#E8EDF2" stroke="#0F1722" stroke-width="2">
+      <ellipse cx="0" cy="-8" rx="16" ry="12"/>
+      <rect x="-14" y="-2" width="6" height="14" rx="3"/>
+      <rect x="-6.5" y="-1" width="6" height="15" rx="3"/>
+      <rect x="1" y="-1" width="6" height="15" rx="3"/>
+      <rect x="8.5" y="-2" width="6" height="13" rx="3"/>
+      <ellipse cx="-19" cy="-12" rx="5" ry="8" transform="rotate(-35 -19 -12)"/>
+    </g>
+    <!-- 주황 화살표: 꼬리 (0,0), 끝 (0,68) = +y 방향 -->
+    <path id="arrDown" d="M-6 0 H6 V42 H20 L0 68 L-20 42 H-6 Z" fill="#FF8A1F"/>
+    <!-- 주황 화살표: 꼬리 (0,0), 끝 (0,-68) = 위 방향 -->
+    <path id="arrUp" d="M-6 0 H6 V-42 H20 L0 -68 L-20 -42 H-6 Z" fill="#FF8A1F"/>
+  </defs>
+
+  <rect width="1080" height="1920" fill="#0F1722"/>
+
+  <g id="zoom">
+    <!-- ===== 위에서 본 기둥 확대 상자 ===== -->
+    <rect x="80" y="620" width="400" height="400" rx="28" fill="#142031"/>
+    <g clip-path="url(#boxclip)">
+      <!-- 기둥에서 접선으로 빠져나가는 밧줄 (기둥 쪽으로 빨려 들어감) -->
+      <line id="tvRope" x1="255.91" y1="871.66" x2="500" y2="985.48" stroke="#D9C49A" stroke-width="8"/>
+      <line id="tvRopeTex" x1="255.91" y1="871.66" x2="500" y2="985.48" stroke="#A88E62" stroke-width="8" stroke-dasharray="4 12"/>
+      <!-- 기둥에 감긴 밧줄: 안쪽 1겹(처음부터) -->
+      <circle cx="280" cy="820" r="49" fill="none" stroke="#D9C49A" stroke-width="8"/>
+      <circle id="ring1tex" cx="280" cy="820" r="49" fill="none" stroke="#A88E62" stroke-width="8" stroke-dasharray="4 12"/>
+      <!-- 바깥 겹: 돌리는 만큼 접선 지점에서부터 감기며 자람 (2바퀴 = 1겹 완성) -->
+      <circle id="ring2" cx="280" cy="820" r="57" fill="none" stroke="#D9C49A" stroke-width="8" stroke-dasharray="0 400" transform="rotate(115 280 820)"/>
+      <!-- 막대 + 손 + 미는 방향 화살표 + 기둥 윗면 (함께 회전) -->
+      <g id="bar">
+        <rect x="110" y="811" width="340" height="18" rx="9" fill="#A8875E" stroke="#E8EDF2" stroke-width="2"/>
+        <use href="#hand" transform="translate(430 797)"/>
+        <use href="#hand" transform="translate(130 843) rotate(180)"/>
+        <g id="pushArrows" opacity="0">
+          <use href="#arrDown" transform="translate(430 706)"/>
+          <use href="#arrDown" transform="translate(130 934) rotate(180)"/>
+        </g>
+        <circle cx="280" cy="820" r="45" fill="#A8875E" stroke="#E8EDF2" stroke-width="3"/>
+        <circle cx="280" cy="820" r="27" fill="none" stroke="#8A6E4B" stroke-width="2.5"/>
+        <circle cx="280" cy="820" r="12" fill="none" stroke="#8A6E4B" stroke-width="2.5"/>
+        <line x1="280" y1="779" x2="280" y2="861" stroke="#8A6E4B" stroke-width="3"/>
+      </g>
+    </g>
+    <rect x="80" y="620" width="400" height="400" rx="28" fill="none" stroke="#E8EDF2" stroke-width="3" stroke-dasharray="14 10" opacity="0.85"/>
+
+    <!-- 확대 상자와 옆모습 기둥을 잇는 점선 (같은 기둥) -->
+    <line x1="280" y1="1024" x2="260" y2="1104" stroke="#E8EDF2" stroke-width="2" stroke-dasharray="6 8" opacity="0.55"/>
+
+    <!-- ===== 옆에서 본 모습 ===== -->
+    <rect x="60" y="1300" width="960" height="40" fill="#172230"/>
+    <!-- A자 기중기 틀 -->
+    <line x1="790" y1="680" x2="620" y2="1300" stroke="#A8875E" stroke-width="18" stroke-linecap="round"/>
+    <line x1="790" y1="680" x2="960" y2="1300" stroke="#A8875E" stroke-width="18" stroke-linecap="round"/>
+    <line x1="790" y1="680" x2="790" y2="715" stroke="#8A6E4B" stroke-width="8" stroke-linecap="round"/>
+    <!-- 꼭대기 도르래 1개 (밧줄이 지나가며 돌기만 함) -->
+    <g id="pulley">
+      <circle cx="790" cy="715" r="30" fill="#2A3644" stroke="#A8875E" stroke-width="6"/>
+      <line x1="790" y1="690" x2="790" y2="740" stroke="#A8875E" stroke-width="4"/>
+      <line x1="768.35" y1="702.5" x2="811.65" y2="727.5" stroke="#A8875E" stroke-width="4"/>
+      <line x1="768.35" y1="727.5" x2="811.65" y2="702.5" stroke="#A8875E" stroke-width="4"/>
+      <circle cx="790" cy="715" r="6" fill="#E8EDF2"/>
+    </g>
+    <!-- 밧줄: 돌덩이 → 도르래 위로 넘어 → 기둥 -->
+    <path id="sRope" d="" fill="none" stroke="#D9C49A" stroke-width="8" stroke-linejoin="round"/>
+    <path id="sRopeTex" d="" fill="none" stroke="#A88E62" stroke-width="8" stroke-dasharray="4 12"/>
+    <!-- 돌덩이 -->
+    <g id="stone">
+      <rect x="750" y="1200" width="140" height="100" rx="10" fill="#9A948A" stroke="#E8EDF2" stroke-width="3"/>
+      <path d="M770 1232 L800 1226 L812 1244 M852 1270 L868 1252" fill="none" stroke="#6F6A62" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="820" cy="1200" r="6" fill="#D9C49A" stroke="#A88E62" stroke-width="2"/>
+    </g>
+    <use id="stoneArr" href="#arrUp" transform="translate(705 1288)" opacity="0"/>
+    <!-- 옆모습 기둥 -->
+    <rect x="245" y="1110" width="30" height="190" rx="4" fill="#A8875E" stroke="#E8EDF2" stroke-width="2"/>
+    <rect id="band" x="237" y="1225" width="46" height="30" rx="6" fill="url(#ropeStripe)" stroke="#A88E62" stroke-width="2"/>
+    <rect id="sbar" x="90" y="1152" width="340" height="16" rx="6" fill="#A8875E" stroke="#E8EDF2" stroke-width="2"/>
+    <!-- 땅선 -->
+    <line x1="60" y1="1300" x2="1020" y2="1300" stroke="#E8EDF2" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var DUR = 5.0, HOLD = 0.5;
+  var q = new URLSearchParams(location.search);
+  var wrap = document.getElementById("wrap");
+  function fit() {
+    var s = q.get("scale") ? parseFloat(q.get("scale")) : Math.min(innerWidth / 1080, innerHeight / 1920);
+    wrap.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+  }
+  addEventListener("resize", fit); fit();
+
+  function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
+  function seg(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+  function sm(x) { return x * x * (3 - 2 * x); }
+  function $(id) { return document.getElementById(id); }
+
+  // 막대 회전각(도): 0.2초 출발(0.3초 동안 천천히 가속) → 일정 속도 → 4.0–4.2 감속 정지. 합계 2바퀴(720°)
+  var V = 720 / 3.75;
+  function ang(t) {
+    if (t <= 0.2) return 0;
+    if (t <= 0.5) { var u = t - 0.2; return V / 0.6 * u * u; }
+    if (t <= 4.0) return V * 0.15 + V * (t - 0.5);
+    if (t <= 4.2) { var w = t - 4.0; return V * 3.65 + V * w - V / 0.4 * w * w; }
+    return 720;
+  }
+
+  var RISE = 395;            // 돌덩이 위 끝 1200 → 805 (도르래 아래 60px)
+  var OX = 790, OY = 715, R = 30;
+  var RING2_C = 2 * Math.PI * 57;
+
+  function render(t) {
+    var a = ang(t), f = a / 720;
+    var rise = RISE * f;                 // 한 바퀴당 같은 높이 (밧줄이 감긴 만큼만 오름)
+    var layers = 1 + f;                  // 1겹 → 2겹
+
+    // 위에서 본 모습
+    $("bar").setAttribute("transform", "rotate(" + a + " 280 820)");
+    $("ring1tex").setAttribute("transform", "rotate(" + a + " 280 820)");
+    $("ring2").setAttribute("stroke-dasharray", (f * RING2_C) + " 400");
+    $("tvRopeTex").setAttribute("stroke-dashoffset", a * Math.PI / 180 * 57);
+    var arrOp = sm(seg(t, 0.2, 0.6)) * (1 - sm(seg(t, 4.2, 4.5)));
+    $("pushArrows").setAttribute("opacity", arrOp);
+
+    // 옆모습: 막대 (회전하면 옆에서 보이는 길이가 바뀜)
+    var wb = Math.max(16, 340 * Math.abs(Math.cos(a * Math.PI / 180)));
+    $("sbar").setAttribute("x", 260 - wb / 2);
+    $("sbar").setAttribute("width", wb);
+    // 옆모습: 기둥에 감긴 밧줄 띠
+    var bw = 30 + 16 * layers;
+    $("band").setAttribute("x", 260 - bw / 2);
+    $("band").setAttribute("width", bw);
+
+    // 돌덩이 (수직으로만)
+    var top = 1200 - rise;
+    $("stone").setAttribute("transform", "translate(0 " + (-rise) + ")");
+    var sa = $("stoneArr");
+    sa.setAttribute("transform", "translate(705 " + (top + 88) + ")");
+    sa.setAttribute("opacity", arrOp);
+
+    // 밧줄 경로: 돌덩이 위 → 도르래 오른쪽 → 위로 넘어 → 왼쪽 접선 → 기둥 띠
+    var ex = 260 + bw / 2, ey = 1240;
+    var dx = ex - OX, dy = ey - OY, d = Math.sqrt(dx * dx + dy * dy);
+    var beta = Math.atan2(dy, dx), gam = Math.acos(R / d);
+    var th = beta + gam;
+    var tx = OX + R * Math.cos(th), ty = OY + R * Math.sin(th);
+    var p = "M820 " + top + " L820 715 A30 30 0 0 0 " + tx.toFixed(2) + " " + ty.toFixed(2) + " L" + ex.toFixed(2) + " " + ey;
+    $("sRope").setAttribute("d", p);
+    $("sRopeTex").setAttribute("d", p);   // 무늬가 돌덩이 끝에 붙어 함께 움직임
+
+    // 도르래: 오른쪽 밧줄이 올라가므로 반시계 방향으로 돎
+    $("pulley").setAttribute("transform", "rotate(" + (-rise / R * 180 / Math.PI) + " " + OX + " " + OY + ")");
+
+    // 2.2–4.2 천천히 줌아웃 100% → 92%
+    var z = 1 - 0.08 * sm(seg(t, 2.2, 4.2));
+    $("zoom").setAttribute("transform", "translate(540 960) scale(" + z + ") translate(-540 -960)");
+  }
+
+  var t0 = 0, raf = 0;
+  function frame(now) {
+    var el = (now - t0) / 1000 - HOLD;
+    render(clamp(el, 0, DUR));
+    raf = el < DUR ? requestAnimationFrame(frame) : 0;
+  }
+  function play() {
+    if (raf) cancelAnimationFrame(raf);
+    render(0);
+    t0 = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" || e.key === "r" || e.key === "R") { e.preventDefault(); play(); }
+  });
+  document.addEventListener("pointerdown", play);
+
+  var ft = q.get("t");
+  if (ft !== null) render(clamp(parseFloat(ft) || 0, 0, DUR));
+  else if (q.get("manual")) render(0);
+  else play();
+})();
+</script>
+</body>
+</html>
