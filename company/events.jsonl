@@ -115,3 +115,14 @@
 {"t": "2026-12-21T07:45:35+00:00", "type": "submit", "who": "editor", "project": "P-20261221-how-it-works", "file": "1편_엘리베이터역사편_v1.mp4", "text": "50초 그래픽 시뮬레이션 v1, 자막·합성 음악/효과음, 끝-처음 루프"}
 {"t": "2026-12-21T07:51:40+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261221-how-it-works", "stage": "최종검수", "verdict": "조건부승인", "text": "자막 선 겹침·14.9초 깜빡임·설명란 출처·단정형 제목 수정 조건"}
 {"t": "2026-12-21T07:51:40+00:00", "type": "submit", "who": "ceo", "project": "P-20261221-how-it-works", "file": "1편_엘리베이터역사편_v2.mp4", "text": "QA 필수 M1~M4 반영본"}
+{"t": "2026-12-21T23:51:43+00:00", "type": "meeting_start", "kind": "daily", "text": "속 보이는 원리 1편 영상 v2 재확인, 만약에 착수 조건, 회장 결재 대기 정리"}
+{"t": "2026-12-21T23:52:33+00:00", "type": "report", "who": "planner", "text": "1편 역사편 기획·만약에 방향 확인 완료. 파일럿 2·3편 소재 재확정 필요, 회장 결정 대기."}
+{"t": "2026-12-21T23:52:33+00:00", "type": "report", "who": "art-director", "text": "그림체 A안 1편 반영 완료. 썸네일·도식 권장 수정은 회장 피드백과 함께 처리 예정."}
+{"t": "2026-12-21T23:52:33+00:00", "type": "report", "who": "editor", "text": "v2 완성. QA의 M1·M2 재확인 기록 없음, 05_편집·자막.srt 미작성. 녹음 여부 대기."}
+{"t": "2026-12-21T23:52:33+00:00", "type": "report", "who": "marketer", "text": "제목·설명·태그·썸네일 준비 완료. 챕터 0:15→0:19 수정 남음, 제목·썸네일 선택 대기."}
+{"t": "2026-12-21T23:52:33+00:00", "type": "meeting_end", "text": "1편 v2 QA 재확인(M1~M4) 마치고 회장 결재 사항 정리"}
+{"t": "2026-12-21T23:52:33+00:00", "type": "delegate", "who": "qa-reviewer", "project": "P-20261221-how-it-works", "stage": "최종검수", "text": "v2 영상에서 M1·M2 실제 프레임 재확인, M3·M4 문서 확인"}
+{"t": "2026-12-21T23:53:41+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261221-how-it-works", "stage": "최종검수", "verdict": "조건부승인", "text": "M1~M4 해결. 24.6~27.2초 정보 글자에 칸 선이 겹침(M5), 수정 후 두 프레임만 재확인"}
+{"t": "2026-12-21T23:53:41+00:00", "type": "delegate", "who": "editor", "project": "P-20261221-how-it-works", "stage": "최종검수", "text": "M5: 정보 글자 뒤 검정 띠·외곽선 추가"}
+{"t": "2026-12-21T23:55:34+00:00", "type": "submit", "who": "editor", "project": "P-20261221-how-it-works", "file": "1편_엘리베이터역사편_v3.mp4", "text": "M5 정보 글자 띠·외곽선 반영본, 나머지 화면·소리는 v2와 같음"}
+{"t": "2026-12-21T23:56:14+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261221-how-it-works", "stage": "최종검수", "verdict": "승인", "text": "M5 해결. 소리·움직임은 회장 시청 확인 필요"}

@@ -342,10 +342,15 @@ function infoLines(t){
   if(t<23.3||t>=32.0) return "";
   const out=1-seg(t,31.85,32.0);
   const L1=[[23.3,"1910년대 초 · 옛 조선은행",null],[24.6,"화폐 운반용",null],[27.2,"수압식(",P.sky]];
-  let g=`<rect x="0" y="260" width="1080" height="${Math.min(3,1+(t>=24.6)+(t>=27.2))*76+60}" fill="url(#infoGrad)" opacity="${out}"/>`;
+  // 글자 뒤 둥근 검정 띠: 1줄 102px, 줄이 나타날 때마다 0.25초 동안 76px씩 늘어남(글자보다 먼저 자리 잡게 감속)
+  const grow=a=>1-Math.pow(1-seg(t,a,a+0.25),3);
+  const bh=102+76*(grow(24.6)+grow(27.2));
+  let g=`<rect x="36" y="262" width="588" height="${bh}" rx="22" fill="#000" opacity="${0.75*seg(t,23.3,23.55)*out}"/>`;
   L1.forEach(([a,s,c],i)=>{ if(t<a) return; const op=seg(t,a,a+0.25)*out, y=330+i*76+ (1-ez(seg(t,a,a+0.25)))*12;
-    if(c) g+=`<text x="64" y="${y}" font-size="48" font-weight="700" fill="#fff" opacity="${op}">수압식(<tspan fill="${P.sky}">물의 힘</tspan>)</text>`;
-    else g+=txt(64,y,s,48,"#fff",{anchor:"start",op});});
+    if(c){ // 외곽선을 먼저 통째로 깔고 글자를 위에 얹음(색 글자의 외곽선이 옆 글자를 덮지 않게)
+      const line=(col,hi,ex)=>`<text x="64" y="${y}" font-size="48" font-weight="700" fill="${col}" ${ex}>수압식(<tspan fill="${hi}">물의 힘</tspan>)</text>`;
+      g+=`<g opacity="${op}">${line("#000","#000",'stroke="#000" stroke-width="8" paint-order="stroke" stroke-linejoin="round"')}${line("#fff",P.sky,"")}</g>`;
+    } else g+=txt(64,y,s,48,"#fff",{anchor:"start",stroke:"#000",sw:8,op});});
   return g;
 }
 
