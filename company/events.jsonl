@@ -118,3 +118,7 @@
 {"t": "2026-12-22T12:28:50+00:00", "type": "note", "who": "ceo", "text": "회장 지시로 회사 전체 초기화: 모든 프로젝트·보관함·의뢰 삭제, 한 단계씩 새로 시작"}
 {"t": "2026-12-27T02:49:59+00:00", "type": "project_new", "project": "P-20261227-kids-songs", "title": "오리지널 캐릭터 유아 동요 쇼츠 채널"}
 {"t": "2026-12-27T02:49:59+00:00", "type": "delegate", "who": "planner", "project": "P-20261227-kids-songs", "stage": "기획", "text": "채널 기획: 오리지널 캐릭터, 무한 콘텐츠 구조, Kling 시작·끝 이미지 방식"}
+{"t": "2026-12-27T02:59:02+00:00", "type": "submit", "who": "planner", "project": "P-20261227-kids-songs", "file": "01_기획안.md", "text": "영어 동요, 오리지널 캐릭터 4명, 30초=Kling 3클립·키프레임 4장, 주제 153개, 샘플 3편"}
+{"t": "2026-12-27T03:00:52+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261227-kids-songs", "stage": "기획", "verdict": "조건부승인", "text": "캐릭터 대형채널 비교, 클립 변화 규칙, 동작 프롬프트 8개, 허용 변형, 0초 순서"}
+{"t": "2026-12-27T03:00:52+00:00", "type": "delegate", "who": "planner", "project": "P-20261227-kids-songs", "stage": "기획", "text": "QA 필수 수정 + 회장 결정 무언어(웃음·의성어) 반영 v2"}
+{"t": "2026-12-27T03:14:36+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261227-kids-songs", "stage": "기획", "verdict": "승인", "text": "기획 2차 승인, M1~M5 해소"}
