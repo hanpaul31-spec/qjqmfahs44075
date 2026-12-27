@@ -122,3 +122,5 @@
 {"t": "2026-12-27T03:00:52+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261227-kids-songs", "stage": "기획", "verdict": "조건부승인", "text": "캐릭터 대형채널 비교, 클립 변화 규칙, 동작 프롬프트 8개, 허용 변형, 0초 순서"}
 {"t": "2026-12-27T03:00:52+00:00", "type": "delegate", "who": "planner", "project": "P-20261227-kids-songs", "stage": "기획", "text": "QA 필수 수정 + 회장 결정 무언어(웃음·의성어) 반영 v2"}
 {"t": "2026-12-27T03:14:36+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261227-kids-songs", "stage": "기획", "verdict": "승인", "text": "기획 2차 승인, M1~M5 해소"}
+{"t": "2026-12-27T03:22:25+00:00", "type": "note", "who": "ceo", "text": "회장 결정 2~13 전부 추천안 확정"}
+{"t": "2026-12-27T03:22:25+00:00", "type": "delegate", "who": "writer", "project": "P-20261227-kids-songs", "stage": "대본", "text": "샘플 1 빨강 모으기: 무언어 동작 대본 + 초 단위 소리 큐 시트"}
