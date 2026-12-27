@@ -124,3 +124,5 @@
 {"t": "2026-12-27T03:14:36+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261227-kids-songs", "stage": "기획", "verdict": "승인", "text": "기획 2차 승인, M1~M5 해소"}
 {"t": "2026-12-27T03:22:25+00:00", "type": "note", "who": "ceo", "text": "회장 결정 2~13 전부 추천안 확정"}
 {"t": "2026-12-27T03:22:25+00:00", "type": "delegate", "who": "writer", "project": "P-20261227-kids-songs", "stage": "대본", "text": "샘플 1 빨강 모으기: 무언어 동작 대본 + 초 단위 소리 큐 시트"}
+{"t": "2026-12-27T03:26:46+00:00", "type": "submit", "who": "writer", "project": "P-20261227-kids-songs", "file": "02_대본.md", "text": "샘플 1 빨강 35초: 동작 대본, 소리 큐 27개, K0~K3 위치, 녹음 목록"}
+{"t": "2026-12-27T03:28:05+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261227-kids-songs", "stage": "대본", "verdict": "승인", "text": "무언어·소리 사전 1:1·빨강 전달·아동용 정책 모두 충족"}
