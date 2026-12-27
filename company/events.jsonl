@@ -128,3 +128,7 @@
 {"t": "2026-12-27T03:28:05+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261227-kids-songs", "stage": "대본", "verdict": "승인", "text": "무언어·소리 사전 1:1·빨강 전달·아동용 정책 모두 충족"}
 {"t": "2026-12-27T03:29:55+00:00", "type": "delegate", "who": "director", "project": "P-20261227-kids-songs", "stage": "콘티·아트", "text": "K0~K3 키프레임 + Kling 영상 프롬프트 3개 확정"}
 {"t": "2026-12-27T03:29:55+00:00", "type": "delegate", "who": "art-director", "project": "P-20261227-kids-songs", "stage": "콘티·아트", "text": "캐릭터 시트·빈 배경 프롬프트, 색 충돌 점검, 썸네일"}
+{"t": "2026-12-27T03:34:32+00:00", "type": "submit", "who": "director", "project": "P-20261227-kids-songs", "file": "03_콘티.md", "text": "K0~K3 키프레임, Kling 영상 프롬프트 3개, 검수 체크리스트"}
+{"t": "2026-12-27T03:35:49+00:00", "type": "submit", "who": "art-director", "project": "P-20261227-kids-songs", "file": "04_아트.md", "text": "STYLE FIX, 캐릭터 시트 16개, S1 배경, 썸네일 2개, 롬퍼 색 점검"}
+{"t": "2026-12-27T03:37:53+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261227-kids-songs", "stage": "콘티·아트", "verdict": "승인", "text": "승인, 넘기기 전 필수 5건(블록·바구니 색 통일, 하단 1/3, K1 대체 자세, S1 FIX, 썸네일 B)"}
+{"t": "2026-12-27T03:43:20+00:00", "type": "submit", "who": "director", "project": "P-20261227-kids-songs", "file": "03_콘티.md", "text": "v1.1 QA 필수 반영"}
