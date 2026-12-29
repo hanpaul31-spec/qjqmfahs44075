@@ -145,3 +145,5 @@
 {"t": "2026-12-29T14:59:15+00:00", "type": "delegate", "who": "art-director", "project": "P-20261227-kids-songs", "stage": "콘티·아트", "text": "04_아트 Pollo 기준 v1.2, 확정 내역 기록"}
 {"t": "2026-12-29T15:01:40+00:00", "type": "note", "who": "ceo", "text": "K1 확정, Pollo 글자 수·유료 요금제 확인"}
 {"t": "2026-12-29T15:01:59+00:00", "type": "submit", "who": "director", "project": "P-20261227-kids-songs", "file": "03_콘티.md", "text": "v1.2: Pollo 기준, 무루 보강 문장 6곳, 참조 첨부 규칙"}
+{"t": "2026-12-29T15:02:42+00:00", "type": "submit", "who": "art-director", "project": "P-20261227-kids-songs", "file": "04_아트.md", "text": "v1.2: Pollo 기준, 참조 첨부 규칙, 확정 결과 기록"}
+{"t": "2026-12-29T15:02:42+00:00", "type": "delegate", "who": "qa-reviewer", "project": "P-20261227-kids-songs", "stage": "콘티·아트", "text": "기획 v2.3·콘티 v1.2·아트 v1.2 Pollo 전환 검수"}
