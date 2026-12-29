@@ -140,3 +140,6 @@
 {"t": "2026-12-29T14:51:16+00:00", "type": "delegate", "who": "planner", "project": "P-20261227-kids-songs", "stage": "기획", "text": "Pollo AI 편집 기능 조사 후 기획안·관련 문서 반영, 무루 FIX 보강"}
 {"t": "2026-12-29T14:52:40+00:00", "type": "note", "who": "ceo", "text": "회장 결정 수정: 이미지·영상·편집 모두 Pollo AI"}
 {"t": "2026-12-29T14:58:03+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261227-kids-songs", "stage": "콘티·아트", "verdict": "승인", "text": "K1 색 검수 통과: 사과와 롬퍼 빨강 구별됨"}
+{"t": "2026-12-29T14:59:15+00:00", "type": "submit", "who": "planner", "project": "P-20261227-kids-songs", "file": "01_기획안.md", "text": "v2.3: 이미지·영상·편집 모두 Pollo AI 기준, 무루 보강 FIX"}
+{"t": "2026-12-29T14:59:15+00:00", "type": "delegate", "who": "director", "project": "P-20261227-kids-songs", "stage": "콘티·아트", "text": "03_콘티 Pollo 기준 v1.2"}
+{"t": "2026-12-29T14:59:15+00:00", "type": "delegate", "who": "art-director", "project": "P-20261227-kids-songs", "stage": "콘티·아트", "text": "04_아트 Pollo 기준 v1.2, 확정 내역 기록"}
