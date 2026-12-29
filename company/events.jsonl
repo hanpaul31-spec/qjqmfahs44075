@@ -136,3 +136,5 @@
 {"t": "2026-12-29T14:19:21+00:00", "type": "note", "who": "ceo", "text": "소리 정면 후보 1 확정, 옆면·뒷면 생성 단계"}
 {"t": "2026-12-29T14:26:23+00:00", "type": "note", "who": "art-director", "text": "소리 캐릭터 시트 정면·옆면·뒷면 확정"}
 {"t": "2026-12-29T14:35:23+00:00", "type": "note", "who": "art-director", "text": "무루 캐릭터 시트 정면·옆면·뒷면 확정"}
+{"t": "2026-12-29T14:51:16+00:00", "type": "note", "who": "ceo", "text": "회장 결정: 편집 도구 Pollo AI, S1 배경 확정"}
+{"t": "2026-12-29T14:51:16+00:00", "type": "delegate", "who": "planner", "project": "P-20261227-kids-songs", "stage": "기획", "text": "Pollo AI 편집 기능 조사 후 기획안·관련 문서 반영, 무루 FIX 보강"}
