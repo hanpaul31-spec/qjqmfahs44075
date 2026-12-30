@@ -159,3 +159,4 @@
 {"t": "2026-12-30T09:48:57+00:00", "type": "delegate", "who": "planner", "project": "P-20261230-curious-shorts", "stage": "기획", "text": "최신 바이럴 궁금증 주제 조사 + 기획안, AI 도구 Flow"}
 {"t": "2026-12-30T09:58:47+00:00", "type": "submit", "who": "planner", "project": "P-20261230-curious-shorts", "file": "01_기획안.md", "text": "v1.0: 최신 트렌드 조사 기반 주제 24·추천 10, 연필 편 샘플, 저비용 규칙, 회장 결정 11"}
 {"t": "2026-12-30T09:58:47+00:00", "type": "delegate", "who": "qa-reviewer", "project": "P-20261230-curious-shorts", "stage": "기획", "text": "기획안 v1.0 검수"}
+{"t": "2026-12-30T10:00:30+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261230-curious-shorts", "stage": "기획", "verdict": "조건부승인", "text": "평균 3.5. Flow 기준 추천으로, AI 비중 통일, 출처 보강 등 필수 6"}
