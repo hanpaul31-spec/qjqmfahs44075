@@ -163,3 +163,4 @@
 {"t": "2026-12-30T10:03:44+00:00", "type": "submit", "who": "planner", "project": "P-20261230-curious-shorts", "file": "01_기획안.md", "text": "v1.1: QA 필수 6건 반영, Flow 기준 추천, 결정 항목 A/B 분리"}
 {"t": "2026-12-30T10:04:31+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261230-curious-shorts", "stage": "기획", "verdict": "승인", "text": "v1.1 평균 4.0, 필수 6건 반영. 워터마크는 시험 생성으로 확정"}
 {"t": "2026-12-30T14:35:03+00:00", "type": "note", "who": "ceo", "text": "회장 결정: 기획 A 8개 추천대로, Flow 시험 생성 단계"}
+{"t": "2026-12-30T15:50:03+00:00", "type": "delegate", "who": "writer", "project": "P-20261230-curious-shorts", "stage": "대본", "text": "연필 편 타임보드(장면·시간·내레이션·소재) 작성, 회장 보고용"}
