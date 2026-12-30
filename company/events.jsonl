@@ -161,3 +161,4 @@
 {"t": "2026-12-30T09:58:47+00:00", "type": "delegate", "who": "qa-reviewer", "project": "P-20261230-curious-shorts", "stage": "기획", "text": "기획안 v1.0 검수"}
 {"t": "2026-12-30T10:00:30+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261230-curious-shorts", "stage": "기획", "verdict": "조건부승인", "text": "평균 3.5. Flow 기준 추천으로, AI 비중 통일, 출처 보강 등 필수 6"}
 {"t": "2026-12-30T10:03:44+00:00", "type": "submit", "who": "planner", "project": "P-20261230-curious-shorts", "file": "01_기획안.md", "text": "v1.1: QA 필수 6건 반영, Flow 기준 추천, 결정 항목 A/B 분리"}
+{"t": "2026-12-30T10:04:31+00:00", "type": "review", "who": "qa-reviewer", "project": "P-20261230-curious-shorts", "stage": "기획", "verdict": "승인", "text": "v1.1 평균 4.0, 필수 6건 반영. 워터마크는 시험 생성으로 확정"}
