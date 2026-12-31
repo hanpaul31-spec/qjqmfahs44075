@@ -166,3 +166,6 @@
 {"t": "2026-12-30T15:50:03+00:00", "type": "delegate", "who": "writer", "project": "P-20261230-curious-shorts", "stage": "대본", "text": "연필 편 타임보드(장면·시간·내레이션·소재) 작성, 회장 보고용"}
 {"t": "2026-12-30T15:52:56+00:00", "type": "submit", "who": "writer", "project": "P-20261230-curious-shorts", "file": "02_연필편_타임보드.md", "text": "45초 7장면, 스톡 27초, AI 영상 0초, 크레딧 0"}
 {"t": "2026-12-31T17:14:29+00:00", "type": "note", "who": "ceo", "text": "회장 지시: 연필 편 30초 원테이크 AI 영상 프롬프트 작성"}
+{"t": "2026-12-31T17:19:35+00:00", "type": "project_new", "project": "P-20261231-viral-oneshot", "title": "바이럴 30초 원테이크 쇼츠 (Pollo)"}
+{"t": "2026-12-31T17:19:35+00:00", "type": "delegate", "who": "planner", "project": "P-20261231-viral-oneshot", "stage": "기획", "text": "최근 바이럴 쇼츠 조사, Pollo 원테이크로 만들 콘셉트 3안"}
+{"t": "2026-12-31T17:21:56+00:00", "type": "submit", "who": "planner", "project": "P-20261231-viral-oneshot", "file": "01_기획안.md", "text": "바이럴 4유형 조사, 3안(1안 유리구슬 무한 줌 루프 추천)"}
