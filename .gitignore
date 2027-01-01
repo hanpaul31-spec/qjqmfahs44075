@@ -1,0 +1,10 @@
+# 비밀키 — 절대 커밋 금지
+.env
+*.key
+# 실행 중 생기는 데이터(시세 캐시, 상태, 실거래 기록)
+data/
+logs/
+STOP
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,39 @@
+# 트레이딩 회사 설정 — 숫자를 바꾸는 것은 회장 승인 사항 (company/회사소개.md 참조)
+
+exchange:
+  name: binance-usdm        # 바이낸스 USDⓈ-M 선물 (주식 토큰 선물 포함)
+  quotes: [USDT, USDC]      # 거래할 증거금 통화
+  margin_mode: isolated     # 격리 마진 — 한 종목 손실이 다른 종목으로 번지지 않게
+  one_way_mode: true        # 헤지 모드 끔 (한 종목에 한 방향 포지션)
+
+mode: live                  # 회장 결정: 처음부터 실전. 실제 주문은 run --live 를 함께 줄 때만 나감
+
+universe:
+  include_all_perpetuals: true   # 바이낸스 선물 안 모든 무기한 종목 (코인 + 주식·원자재 토큰)
+  min_quote_volume_24h: 20000000 # 24시간 거래대금 2천만 달러 미만은 제외 (유동성·슬리피지 보호)
+  exclude: []                    # 수동 제외 종목 (예: ["XXX/USDT:USDT"])
+
+strategy:
+  name: trend_breakout
+  timeframe: 4h
+  params:
+    ema_fast: 50
+    ema_slow: 200
+    breakout_lookback: 20
+    atr_period: 14
+    stop_atr: 2.0
+    take_profit_atr: 4.0
+
+risk:
+  risk_per_trade: 0.005          # 한 번 거래에서 잃어도 되는 돈 = 자산의 0.5%
+  max_leverage: 3                # 종목별 최대 레버리지
+  max_notional_per_trade: 1.0    # 한 포지션 명목가치 상한 = 자산 × 1.0
+  max_open_positions: 3          # 동시에 가질 수 있는 포지션 수
+  max_margin_usage: 0.5          # 전체 증거금 사용 상한 = 자산의 50%
+  daily_loss_limit: 0.03         # 하루 손실 3% 넘으면 그날 신규 진입 중단
+  max_drawdown: 0.15             # 최고 자산 대비 15% 손실이면 전면 중단, 회장 검토 필요
+
+backtest:
+  taker_fee: 0.0005              # 시장가 수수료 0.05% (VIP·BNB 할인 전 기준)
+  slippage_bps: 5                # 체결 미끄러짐 가정 0.05%
+  history_bars: 1500
