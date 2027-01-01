@@ -224,3 +224,162 @@ def test_random_order_is_reproducible_and_respects_limits():
     a = run(data, {"max_open_positions": 2}, order_seed=1)
     b = run(data, {"max_open_positions": 2}, order_seed=1)
     assert [t.symbol for t in a.trades] == [t.symbol for t in b.trades] and len(a.trades) == 2
+
+
+# ---------------------------------------------------------------- 트레일링·일봉·거래량 0·기간 시작 (2027-01-01 추가)
+
+from trading import research  # noqa: E402
+from trading.strategies import DailyTrend, TrendBreakout  # noqa: E402
+
+DAY = pf.DAY_MS
+
+
+def _synth(seed, n=900):
+    rng = np.random.default_rng(seed)
+    c = 100 * np.exp(np.cumsum(rng.normal(0, 0.02, n)))
+    o = np.r_[c[0], c[:-1]] * (1 + rng.normal(0, 0.003, n))
+    h = np.maximum(o, c) * (1 + rng.uniform(0, 0.015, n))
+    l = np.minimum(o, c) * (1 - rng.uniform(0, 0.015, n))
+    return pd.DataFrame({"open": o, "high": h, "low": l, "close": c, "volume": 1.0,
+                         "quote_volume": rng.uniform(1e7, 1e8, n)}, index=pd.Index(T0 + np.arange(n) * TF, name="ts"))
+
+
+@pytest.mark.parametrize("seed,equity,n,exits,funding", [
+    (None, 9151.922958423398, 111, {"손절": 70, "익절": 36, "손절(갭)": 2, "기간 종료": 3}, 45.611258210385536),
+    (3, 14356.790437049214, 106, {"손절": 61, "익절": 41, "손절(갭)": 1, "기간 종료": 3}, 161.56337523467306),
+])
+def test_trend_breakout_regression_unchanged(seed, equity, n, exits, funding):
+    """트레일링·일봉 지원 추가 전 코드로 뽑은 값과 같아야 한다(trend_breakout 은 trailing=False)."""
+    data = {f"S{k}USDT": _synth(k) for k in range(8)}
+    ft = T0 + np.arange(0, 900 * TF, 8 * H, dtype=np.int64)
+    fund = {s: (ft, np.full(len(ft), 0.0001)) for s in data}
+    strat = TrendBreakout(ema_fast=10, ema_slow=30, breakout_lookback=10, atr_period=14, stop_atr=2.0, take_profit_atr=4.0)
+    mk = pf.prepare_market(data, strat, TF)
+    assert mk.strat is None and not mk.rows
+    rc = {"risk_per_trade": 0.02, "max_leverage": 10, "max_notional_per_trade": 1.0, "max_open_positions": 3,
+          "max_margin_usage": 0.8, "daily_loss_limit": 0.1, "max_drawdown": 0.9}
+    r = pf.simulate(mk, rc, 10_000, 0.0005, 5, fund, 2e7, None, 0.01, 5.0, order_seed=seed)
+    assert r.curve.equity.iloc[-1] == pytest.approx(equity, rel=1e-12)
+    assert len(r.trades) == n and pf.metrics(r)["exits"] == exits
+    assert sum(t.funding for t in r.trades) == pytest.approx(funding, rel=1e-12)
+
+
+def dbars(p, spread=0.002, t0=T0, qv=1e9):
+    p = np.asarray(p, float)
+    return pd.DataFrame({"open": p, "high": p * (1 + spread), "low": p * (1 - spread), "close": p,
+                         "volume": 1.0, "quote_volume": qv},
+                        index=pd.Index(t0 + np.arange(len(p)) * DAY, name="ts", dtype="int64"))
+
+
+RC_BIG = {"max_leverage": 20, "max_margin_usage": 1.0, "max_open_positions": 1}
+
+
+def drun(data, strat, **kw):
+    mk = pf.prepare_market(data, strat, DAY, start_ms=kw.pop("start_ms", None))
+    kw.setdefault("fee", 0.0)
+    kw.setdefault("slip_bps", 0)
+    return pf.simulate(mk, {**RC, **RC_BIG}, capital=10_000, **kw)
+
+
+def test_daily_trend_trailing_locks_profit_without_take_profit():
+    p = list(100 * 1.02 ** np.arange(60)) + [100 * 1.02 ** 59 * 0.7] * 3
+    res = drun({"AUSDT": dbars(p)}, DailyTrend(breakout_days=20, k=3))
+    t = res.trades[0]
+    assert t.why in ("트레일링", "손절(갭)") and t.r > 0 and t.pnl > 0
+    assert t.stop < t.entry                      # 기록은 최초 손절(R 기준)
+
+
+def test_trailing_matches_research_simulator():
+    """시가 = 직전 종가인 봉(평행이동 0)에서 portfolio 와 research 시뮬레이터의 청산 가격·시각·사유가 같다."""
+    rng = np.random.default_rng(7)
+    p = list(100 * np.exp(np.cumsum(rng.normal(0.004, 0.03, 400))))
+    df = dbars(p, spread=0.01)
+    s = DailyTrend(breakout_days=20, k=3)
+    rt = research.simulate(df, s, "AUSDT", 0, 10 ** 15, DAY, 0.0, 0)
+    res = drun({"AUSDT": df}, s)
+    assert len(rt) >= 3
+    got = [(t.entry_ts, round(t.exit, 8), t.why) for t in res.trades]
+    # research 는 봉 안 청산 시각을 봉 끝으로, portfolio 는 봉 시작으로 기록한다 → 봉 시작으로 맞춤
+    want = [(x.entry_ts, round(x.exit, 8), x.why if x.why != "기간 종료" else "기간 종료")
+            for x in rt]
+    want_ts = [x.exit_ts - (0 if x.why in ("손절(갭)", "익절(갭)") else DAY) for x in rt]
+    assert got == want
+    assert [t.exit_ts for t in res.trades][:-1] == want_ts[:-1]
+
+
+class WobbleTrail(FakeStrat):
+    """트레일링 규칙 점검용: 봉 마감 때 손절 후보 = 그 봉 종가 × 0.99 (불리한 값도 섞임)."""
+    trailing = True
+
+    def trail_stop(self, r, side, stop, best):
+        return r.close * 0.99 if side == "long" else r.close * 1.01
+
+
+def test_trailing_applies_from_next_bar_and_only_moves_favorably():
+    # 0: 신호(100, 손절 95) → 1: 진입. 1봉 종가 110 → 손절 108.9 (2봉부터).
+    # 1봉 저가 100 은 108.9 아래지만 같은 봉에는 적용 안 됨. 2봉 종가 109 → 후보 107.91 (불리) → 108.9 유지.
+    # 3봉 저가 105 → 108.9 에 트레일링 청산.
+    o = [100, 100, 110, 110, 105]
+    c = [100, 110, 109, 106, 105]
+    h = [100, 110, 110, 110, 105]
+    l = [100, 100, 109, 105, 105]
+    sig = [1, 0, 0, 0, 0]
+    data = {"WUSDT": bars(o, h=h, l=l, c=c, sig=sig)}
+    mk = pf.prepare_market(data, WobbleTrail(0.05), TF)
+    res = pf.simulate(mk, {**RC, **RC_BIG}, 10_000, fee=0.0, slip_bps=0)
+    (t,) = res.trades
+    assert t.why == "트레일링" and t.exit == pytest.approx(108.9)
+    assert t.exit_ts == T0 + 3 * TF and t.stop == pytest.approx(95)
+
+
+def test_trailing_short_side_and_nan_keeps_stop():
+    class NanTrail(FakeStrat):
+        trailing = True
+
+        def trail_stop(self, r, side, stop, best):
+            return float("nan")
+
+    o = [100, 100, 100, 100]
+    h = [100, 100, 104, 100]
+    data = {"NUSDT": bars(o, h=h, sig=[-1, 0, 0, 0])}
+    mk = pf.prepare_market(data, NanTrail(0.05), TF)
+    res = pf.simulate(mk, {**RC, **RC_BIG}, 10_000, fee=0.0, slip_bps=0)
+    (t,) = res.trades
+    assert t.why == "기간 종료"                     # 손절 105 그대로, 104 는 안 닿음
+    # 숏 트레일링: 종가 90 → 후보 90.9 로 내려감 → 다음 봉 고가 92 에 청산
+    o = [100, 100, 90, 90]
+    c = [100, 90, 90, 90]
+    h = [100, 100, 92, 90]
+    l = [100, 90, 90, 90]
+    mk = pf.prepare_market({"SUSDT": bars(o, h=h, l=l, c=c, sig=[-1, 0, 0, 0])}, WobbleTrail(0.05), TF)
+    (t,) = pf.simulate(mk, {**RC, **RC_BIG}, 10_000, fee=0.0, slip_bps=0).trades
+    assert t.why == "트레일링" and t.exit == pytest.approx(90.9) and t.pnl > 0
+
+
+def test_zero_volume_bars_dropped():
+    df = bars([100] * 10, sig=[0] * 5 + [1] + [0] * 4)
+    df.loc[df.index[5:], "volume"] = 0.0              # 신호 봉부터 거래 정지
+    res = run({"ZUSDT": df})
+    assert not res.trades
+    mk = pf.prepare_market({"ZUSDT": df}, FakeStrat(), TF)
+    assert len(mk.bars["ZUSDT"].ts) == 5
+    mk2 = pf.prepare_market({"ZUSDT": df}, FakeStrat(), TF, drop_zero_volume=False)
+    assert len(mk2.bars["ZUSDT"].ts) == 10
+
+
+def test_start_ms_uses_earlier_bars_only_for_indicators():
+    p = 100 * 1.01 ** np.arange(120)
+    df = dbars(p)
+    start = int(df.index[80])
+    res = drun({"AUSDT": df}, DailyTrend(breakout_days=20, k=3), start_ms=start)
+    assert res.trades and all(t.entry_ts >= start for t in res.trades)
+    assert res.trades[0].entry_ts == start            # 시작 직전 봉의 신호 → 시작 봉 시가 진입
+    assert res.curve.ts.iloc[0] == start              # 자산 곡선은 시작 시각부터(직전 봉 마감)
+
+
+def test_to_portfolio_funding_rounds_and_dedupes():
+    f = pd.Series([0.0001, 0.0001, -0.0002], index=pd.Index([1793491200000, 1793491200002, 1793520000003]))
+    out = research.to_portfolio_funding({"XUSDT": f, "EMPTY": pd.Series(dtype=float)})
+    t, r = out["XUSDT"]
+    assert list(t) == [1793491200000, 1793520000000] and list(r) == [0.0001, -0.0002]
+    assert "EMPTY" not in out

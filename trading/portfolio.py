@@ -32,6 +32,19 @@ backtest.py 는 종목마다 따로 R 단위로 계산한다. 여기서는 실�
   −방향 × 펀딩비율 × 수량 × 가격(그 시각 봉 시가, 마크가격 대용). 롱은 양수 펀딩에 지불, 숏은 수령.
   파일이 없으면 그 종목·월은 0 으로 두고 결과에 반영 범위를 표시한다.
 - 낙폭·월별 수익률은 봉 마감 시점 자산으로 잰다(봉 안의 순간 낙폭은 더 클 수 있음).
+
+트레일링 손절 (strat.trailing = True 인 전략만, research.simulate 와 같은 규칙)
+- 봉 마감마다(그 봉에서 청산되지 않았으면) best = 진입 뒤 최고가(롱)/최저가(숏) 을 갱신하고
+  strat.trail_stop(그 봉 지표 행, 방향, 현재 손절가, best) 로 새 손절가를 받아 **다음 봉부터** 적용한다.
+- 손절가는 유리한 쪽으로만 움직인다(롱은 올리기만, 숏은 내리기만). NaN 이면 그대로 둔다.
+- 최초 손절가보다 유리해진 손절가로 닫히면 사유는 '트레일링'(갭이면 '손절(갭)'). R 은 최초 손절 기준.
+  [확인 필요: 실전은 거래소 손절 주문을 매 봉 취소·재등록해야 한다. executor 는 아직 지원하지 않음]
+- 익절이 없는 전략(take_profit None)은 손절·트레일링·기간 종료로만 끝난다.
+
+데이터
+- 거래량 0 인 봉(거래 정지·상장폐지 뒤 가격만 이어지는 봉)은 버린다(검증규칙 변경 기록 1, research.tradable 과 같음).
+- 일봉 전략은 research.daily 로 만든 일봉을 넣고 tf_ms = 1d 로 부른다. 이때 24h 거래대금 = 그 일봉 하나의 거래대금.
+- start_ms 를 주면 그 시각 이전 봉은 지표 준비용으로만 쓴다(진입은 start_ms 이후 시가, 자산 곡선도 그때부터).
 """
 from __future__ import annotations
 
@@ -78,15 +91,24 @@ class Market:
     timeline: list[int]
     bars_at: dict[int, dict[str, int]]
     signals_at: dict[int, list[tuple[str, int, object]]]
+    strat: object = None                                   # 트레일링 전략일 때만 (trail_stop 호출용)
+    rows: dict[str, list] = field(default_factory=dict)    # 트레일링 전략일 때만: 종목별 지표 행
 
 
-def prepare_market(data: dict[str, pd.DataFrame], strat, tf_ms: int) -> Market:
+def prepare_market(data: dict[str, pd.DataFrame], strat, tf_ms: int, start_ms: int | None = None,
+                   drop_zero_volume: bool = True) -> Market:
     """종목별 봉 → 한 시간축. 신호는 한 번만 계산해 두고 프로필마다 재사용한다.
-    전략은 backtest.py 와 같은 규격(prepare, signal_from_row, warmup)을 따라야 한다."""
+    전략은 backtest.py 와 같은 규격(prepare, signal_from_row, warmup)을 따라야 한다.
+    start_ms: 이 시각 이전 봉은 지표 준비용(진입 시가가 start_ms 이상인 신호만, 시간축은 그 직전 봉부터)."""
     n24 = max(1, round(DAY_MS / tf_ms))
-    bars, bars_at, signals_at = {}, defaultdict(dict), defaultdict(list)
+    trailing = bool(getattr(strat, "trailing", False))
+    bars, bars_at, signals_at, rows = {}, defaultdict(dict), defaultdict(list), {}
     for sym, df in data.items():
-        if df is None or len(df) <= strat.warmup + 1:
+        if df is None:
+            continue
+        if drop_zero_volume and "volume" in df:
+            df = df[df["volume"] > 0]
+        if len(df) <= strat.warmup + 1:
             continue
         df = df.sort_index()
         qv = df["quote_volume"] if "quote_volume" in df else pd.Series(np.inf, index=df.index)
@@ -97,13 +119,22 @@ def prepare_market(data: dict[str, pd.DataFrame], strat, tf_ms: int) -> Market:
         for i, t in enumerate(b.ts):
             bars_at[int(t)][sym] = i
         d = strat.prepare(df).reset_index()
-        for i, row in enumerate(d.itertuples(index=False)):
+        rs = list(d.itertuples(index=False))
+        if trailing:
+            rows[sym] = rs
+        for i, row in enumerate(rs):
             if i < strat.warmup or i >= len(d) - 1:     # 마지막 봉 신호는 체결할 다음 봉이 없음
+                continue
+            if start_ms is not None and b.ts[i + 1] < start_ms:
                 continue
             sig = strat.signal_from_row(row)
             if sig:
                 signals_at[int(b.ts[i])].append((sym, i, sig))
-    return Market(tf_ms, bars, sorted(bars_at), dict(bars_at), dict(signals_at))
+    timeline = sorted(bars_at)
+    if start_ms is not None:
+        timeline = [t for t in timeline if t >= start_ms - tf_ms]
+    return Market(tf_ms, bars, timeline, dict(bars_at), dict(signals_at),
+                  strat if trailing else None, rows)
 
 
 # ---------------------------------------------------------------- 시뮬레이션
@@ -170,7 +201,7 @@ def simulate(mk: Market, rc: dict, capital: float = 10_000.0, fee: float = 0.000
         tot_fee = p["fee"] + exit_fee
         pnl = gross - tot_fee + p["funding"]
         trades.append(PTrade(s, "long" if sg > 0 else "short", p["entry_ts"], int(ts), p["entry"], px,
-                             p["stop"], p["qty"], p["lev"], p["margin"], p["risk_usd"], pnl, tot_fee,
+                             p.get("stop0", p["stop"]), p["qty"], p["lev"], p["margin"], p["risk_usd"], pnl, tot_fee,
                              p["funding"], pnl / p["risk_usd"] if p["risk_usd"] else 0.0, why))
         pos.pop(s, None)
 
@@ -184,6 +215,7 @@ def simulate(mk: Market, rc: dict, capital: float = 10_000.0, fee: float = 0.000
             o = b.o[i]
             p["entry"] = o * (1 + sg * slip)
             p["entry_ts"], p["filled"] = T, True
+            p["best"] = o                                # 트레일링 기준(진입 뒤 최고·최저가)
             p["fee"] = fee * p["qty"] * p["entry"]
             bal -= p["fee"]
             p["liq"] = p["entry"] * (1 - sg * (1 / p["lev"] - mmr))
@@ -220,11 +252,19 @@ def simulate(mk: Market, rc: dict, capital: float = 10_000.0, fee: float = 0.000
             if (sg > 0 and o <= prot) or (sg < 0 and o >= prot):
                 close(s, p, T, o, "손절(갭)" if why == "손절" else why)
             elif (sg > 0 and l <= prot) or (sg < 0 and h >= prot):
+                if why == "손절" and p["stop"] != p["stop0"]:
+                    why = "트레일링"
                 close(s, p, T, prot, why)
             elif tp is not None and ((sg > 0 and h >= tp) or (sg < 0 and l <= tp)):
                 close(s, p, T, tp, "익절")
             elif i == len(b.ts) - 1:
                 close(s, p, T, b.c[i], "기간 종료" if T == mk.timeline[-1] else "데이터 끝")
+            elif mk.strat is not None:
+                # 트레일링: 봉 마감 뒤 계산, 다음 봉부터 적용, 유리한 쪽으로만
+                p["best"] = max(p["best"], h) if sg > 0 else min(p["best"], l)
+                new = mk.strat.trail_stop(mk.rows[s][i], "long" if sg > 0 else "short", p["stop"], p["best"])
+                if new is not None and new == new:
+                    p["stop"] = max(p["stop"], new) if sg > 0 else min(p["stop"], new)
         for s, i in here.items():
             last_px[s] = mk.bars[s].c[i]
 
@@ -274,7 +314,7 @@ def simulate(mk: Market, rc: dict, capital: float = 10_000.0, fee: float = 0.000
                     skips["같은 방향 위험 한도"] += 1
                     continue
             pos[s] = {"sgn": sg, "qty": sz.qty, "lev": sz.leverage, "margin": sz.margin,
-                      "risk_usd": sz.risk_usd, "stop": g.stop, "tp": g.take_profit,
+                      "risk_usd": sz.risk_usd, "stop": g.stop, "stop0": g.stop, "tp": g.take_profit,
                       "fill_ts": int(b.ts[i + 1]), "filled": False, "funding": 0.0}
             used += sz.margin
             slots -= 1

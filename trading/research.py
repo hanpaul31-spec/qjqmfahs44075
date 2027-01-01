@@ -5,6 +5,9 @@
   python3 -m trading.research grid <전략> --phase train            # 학습 기간 격자 전부
   python3 -m trading.research eval <전략> --phase valid --params '{"k": 3}' [--neighbors]
                                                                    # 고정한 값(과 주변 값) 1회 실행
+  python3 -m trading.research portfolio <전략> --phase valid --params '{"k": 3}' [--seeds 10] [--exclude RAVEUSDT]
+                                                                   # 같은 데이터·종목으로 한 계좌 포트폴리오 백테스트
+                                                                   # (config/risk_profiles.yaml 프로필 전부, portfolio.py)
 
 결과는 data/research/<전략>_<phase>.json 에 저장(git 제외 폴더).
 종목별 독립 시뮬레이션이며 포트폴리오 한도는 반영하지 않는다.
@@ -391,15 +394,98 @@ def _save(name, phase, obj):
     (d / f"{name}_{phase}.json").write_text(json.dumps(obj, ensure_ascii=False, indent=1, default=str))
 
 
+def to_portfolio_funding(fund: dict[str, pd.Series]) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """research 펀딩(정산 1회 비율, 인덱스 calc_time ms) → portfolio 형식(분 단위 반올림 시각 배열, 비율 배열)."""
+    out = {}
+    for s, f in fund.items():
+        if f is None or f.empty:
+            continue
+        t = (f.index.values.astype(np.int64) + 30_000) // 60_000 * 60_000
+        keep = ~pd.Index(t).duplicated()
+        out[s] = (t[keep], f.values.astype(float)[keep])
+    return out
+
+
+def portfolio_runs(mk, profiles: dict, sim: dict, fee: float, slip: float, funding: dict, min_qv: float,
+                   capital: float = 10_000.0, seeds: int = 10) -> dict:
+    """프로필마다 기본 순서(24h 거래대금 순) 1회 + 무작위 순서 seeds 회. → {키: {"base": Result, "random": [metrics]}}"""
+    from . import portfolio as pf
+    out = {}
+    for key, rc in profiles.items():
+        kw = dict(capital=capital, fee=fee, slip_bps=slip, funding=funding, min_qv_24h=min_qv,
+                  same_side_risk=sim.get("same_side_risk_limit"), mmr=sim.get("maintenance_margin_rate", 0.01),
+                  min_notional=sim.get("min_notional", 5.0))
+        base = pf.simulate(mk, rc, **kw)
+        rnd = [pf.metrics(pf.simulate(mk, rc, **kw, order_seed=k)) for k in range(seeds)]
+        out[key] = {"base": base, "random": rnd}
+    return out
+
+
+def _spread(ms: list[dict], k: str) -> dict:
+    v = [m[k] for m in ms]
+    return {"median": round(float(np.median(v)), 2), "min": round(float(min(v)), 2), "max": round(float(max(v)), 2)}
+
+
+def portfolio_main(a, cfg):
+    from . import portfolio as pf
+    bt = cfg["backtest"]
+    fee, slip = bt["taker_fee"], bt["slippage_bps"]
+    params = json.loads(a.params) if a.params else {}
+    keep, frames, fund, miss, s_ms, e_ms, bar_ms = load_phase(a.name, a.phase, cfg)
+    frames = {s: df[df.index < e_ms] for s, df in frames.items()}
+    funding = to_portfolio_funding(fund)
+    strat = REGISTRY[a.name](**params)
+    profiles, sim = pf.load_profiles(cfg["risk"])
+    excl = [x for x in (a.exclude or "").split(",") if x]
+    variants = {"all": frames}
+    if excl:
+        variants["excl_" + "_".join(excl)] = {s: df for s, df in frames.items() if s not in excl}
+    min_qv = 0.0 if a.no_qv_filter else cfg["universe"]["min_quote_volume_24h"]
+    print(f"[{a.name} / {a.phase} / 포트폴리오] 종목 {len(keep)}개, 펀딩 파일 빠진 달 {miss}개, 파라미터 {params}, "
+          f"24h 거래대금 필터 {min_qv:,.0f}, 무작위 {a.seeds}회")
+    out = {"name": a.name, "phase": a.phase, "params": params, "universe": len(keep), "funding_missing_months": miss,
+           "min_qv_24h": min_qv, "seeds": a.seeds, "variants": {}}
+    tag = f"{a.name}_{a.phase}" + ("_noqv" if a.no_qv_filter else "")
+    for vname, fr in variants.items():
+        mk = pf.prepare_market(fr, strat, bar_ms, start_ms=s_ms)
+        runs = portfolio_runs(mk, profiles, sim, fee, slip, funding, min_qv, seeds=a.seeds)
+        vo = {}
+        for key, r in runs.items():
+            m = pf.metrics(r["base"])
+            rnd = r["random"]
+            top = sorted(r["base"].trades, key=lambda t: -t.pnl)[:3]
+            vo[key] = {"label": profiles[key].get("label", key), "base": m,
+                       "random": {k: _spread(rnd, k) for k in ("final_equity", "cagr_pct", "max_dd_pct", "trades")}
+                       | {"halted": [x["halted"] for x in rnd]},
+                       "top_trades": [{"symbol": t.symbol, "side": t.side, "pnl": round(t.pnl, 2), "r": round(t.r, 2),
+                                       "entry": str(pd.Timestamp(t.entry_ts, unit="ms").date()), "why": t.why} for t in top],
+                       "monthly": pf.monthly_returns(r["base"]).round(2).to_dict(orient="index")}
+            print(f"\n=== {vname} / {vo[key]['label']} ({key}) ===")
+            print(json.dumps(vo[key], ensure_ascii=False, indent=1, default=str))
+            if vname == "all":
+                d = DATA_DIR / "research"
+                d.mkdir(parents=True, exist_ok=True)
+                pf.trades_frame(r["base"]).to_csv(d / f"{tag}_portfolio_{key}_trades.csv", index=False)
+                r["base"].curve.assign(time=pd.to_datetime(r["base"].curve.ts, unit="ms")).to_csv(
+                    d / f"{tag}_portfolio_{key}_equity.csv", index=False)
+        out["variants"][vname] = vo
+    _save(a.name, a.phase + ("_noqv" if a.no_qv_filter else "") + "_portfolio", out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="trading.research")
-    ap.add_argument("cmd", choices=["grid", "eval", "universe"])
+    ap.add_argument("cmd", choices=["grid", "eval", "universe", "portfolio"])
     ap.add_argument("name", nargs="?", choices=list(GRIDS))
     ap.add_argument("--phase", choices=list(PHASES), default="train")
     ap.add_argument("--params", default=None, help='고정 파라미터 JSON, 예: {"k": 3}')
     ap.add_argument("--neighbors", action="store_true", help="주변 값도 함께 실행")
+    ap.add_argument("--seeds", type=int, default=10, help="portfolio: 신호 순서 무작위 점검 횟수")
+    ap.add_argument("--exclude", default=None, help="portfolio: 뺀 결과도 함께 낼 종목(쉼표)")
+    ap.add_argument("--no-qv-filter", action="store_true", help="portfolio: 진입 때 24h 거래대금 필터 끔(참고용)")
     a = ap.parse_args(argv)
     cfg = load_config()
+    if a.cmd == "portfolio":
+        return portfolio_main(a, cfg)
     bt = cfg["backtest"]
     fee, slip = bt["taker_fee"], bt["slippage_bps"]
 

@@ -214,3 +214,6 @@ python3 -m trading portfolio --source archive --profiles conservative --capital 
 현재 위험 한도(`config.yaml` `risk`) 변경 제안은 없다. 느슨하게 할 근거가 없다.
 
 — 리스크팀
+
+## 추가 기록 (2027-01-01, 대표)
+거래량 0 봉(거래 정지 중 가격 고정, LITUSDT·ANTHROPICUSDT·PUMPUSDT·LYNUSDT·KORUUSDT) 제외를 포트폴리오 백테스트 기본값으로 채택(데이터 오류 수정). 적용 시 위 포트폴리오 결과가 바뀜: 보수 10,993→10,949, 공격 A 11,413→10,766, 공격 B 10,967→8,831(중단 2026-08-19→2025-09-20), 공격 C 2,608→2,042. 반려 판정은 그대로.

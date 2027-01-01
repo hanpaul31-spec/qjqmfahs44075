@@ -28,5 +28,5 @@ class Strategy:
     def trail_stop(self, r, side: str, stop: float, best: float) -> float:
         """선택 기능(trailing=True 인 전략만). 닫힌 봉 r 기준 새 손절가를 낸다 — 다음 봉부터 적용.
         best: 진입 뒤 가장 유리한 가격(롱은 최고가, 숏은 최저가). 기본은 손절가를 그대로 둔다.
-        호출하는 쪽(research.simulate)이 손절가를 유리한 쪽으로만 움직이게 막는다."""
+        호출하는 쪽(research.simulate, portfolio.simulate)이 손절가를 유리한 쪽으로만 움직이게 막는다."""
         return stop
