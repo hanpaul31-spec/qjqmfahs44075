@@ -18,7 +18,15 @@ class Signal:
 class Strategy:
     name = "base"
     warmup = 0  # 신호 계산에 필요한 최소 봉 수
+    # 선택 기능: 트레일링 손절. True 인 전략만 trail_stop 을 쓴다(기존 backtest.py·executor 는 이 값을 보지 않음).
+    trailing = False
 
     def signal(self, df: pd.DataFrame) -> Signal | None:
         """df: open/high/low/close/volume, 마지막 행 = 마지막으로 닫힌 봉."""
         raise NotImplementedError
+
+    def trail_stop(self, r, side: str, stop: float, best: float) -> float:
+        """선택 기능(trailing=True 인 전략만). 닫힌 봉 r 기준 새 손절가를 낸다 — 다음 봉부터 적용.
+        best: 진입 뒤 가장 유리한 가격(롱은 최고가, 숏은 최저가). 기본은 손절가를 그대로 둔다.
+        호출하는 쪽(research.simulate)이 손절가를 유리한 쪽으로만 움직이게 막는다."""
+        return stop

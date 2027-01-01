@@ -1,7 +1,17 @@
 from .base import Signal, Strategy
+from .daily_trend import DailyTrend
+from .funding_reversal import FundingReversal
+from .squeeze_breakout import SqueezeBreakout
 from .trend_breakout import TrendBreakout
+from .xs_momentum import XsMomentum
 
-REGISTRY = {"trend_breakout": TrendBreakout}
+REGISTRY = {
+    "trend_breakout": TrendBreakout,
+    "daily_trend": DailyTrend,
+    "xs_momentum": XsMomentum,
+    "squeeze_breakout": SqueezeBreakout,
+    "funding_reversal": FundingReversal,
+}
 
 
 def build(cfg: dict) -> Strategy:
