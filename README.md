@@ -24,6 +24,7 @@ python3 -m pytest -q     # 테스트 통과 확인
 |---|---|---|
 | 1 | `python -m trading universe` | 거래 대상 종목 목록 (키 불필요) |
 | 2 | `python -m trading backtest --top 30` | 상위 30종목 백테스트 (키 불필요) |
+| 2-1 | `python -m trading portfolio --source archive --profiles all` | 한 계좌(10,000 USDT) 포트폴리오 백테스트 — 동시 포지션·증거금·하루 손실·낙폭 중단·복리·펀딩비 반영, 위험 프로필(`config/risk_profiles.yaml`) 비교 (키 불필요) |
 | 3 | `python -m trading check` | 키·잔고 확인 |
 | 4 | `python -m trading scan` | 지금 낼 주문 계획만 보기 (주문 안 냄) |
 | 5 | `python -m trading run --live --loop` | 실전 자동매매 (4시간 봉마다) |
