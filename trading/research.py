@@ -42,8 +42,13 @@ GRIDS = {
     "xs_momentum": {"lookback_days": [7, 14, 28, 56], "top_n": [3, 5, 10]},
     "squeeze_breakout": {"q": [0.10, 0.20, 0.30], "k": [2.0, 3.0, 4.0, 5.0]},
     "funding_reversal": {"x": [0.0003, 0.0005, 0.0010], "k": [2.0, 3.0], "confirm": [0, 1]},
+    # 검증규칙 변경 기록 4 (공격 전략 연구, 결과 보기 전 고정)
+    "volume_surge": {"vol_mult": [3.0, 5.0, 8.0], "k": [2.0, 3.0, 4.0]},
+    "listing_momentum": {"range_bars": [6, 12, 18], "k": [2.0, 3.0, 4.0]},
 }
-TIMEFRAME = {"daily_trend": "1d", "xs_momentum": "1d", "squeeze_breakout": "4h", "funding_reversal": "4h"}
+TIMEFRAME = {"daily_trend": "1d", "xs_momentum": "1d", "squeeze_breakout": "4h", "funding_reversal": "4h",
+             "volume_surge": "4h", "listing_momentum": "4h"}
+AGGR_MIN_QV = 5_000_000    # 회장 결정: 일 거래대금 500만 달러 (volume_surge 종목 선정)
 MAX_COMBOS = 20
 
 
@@ -93,6 +98,33 @@ def universe(phase: str, cfg: dict) -> list[tuple[str, float]]:
     syms = [s for s in archive.list_symbols(cfg["exchange"]["quotes"]) if s not in set(u.get("exclude", []))]
     keep = archive.screen(syms, "4h", PHASES[phase]["screen"], u["min_quote_volume_24h"])
     return dedupe_usdc(keep)
+
+
+def listing_universe(phase: str, cfg: dict) -> list[tuple[str, float]]:
+    """신규 상장 종목: 지표 준비 시작 달 첫날 + 1일 뒤 ~ 평가 끝 사이에 첫 봉(거래량 > 0)이 생긴 종목.
+    USDT 무기한이 있는(있었던) 기초자산의 USDC 는 뺀다(새 코인이 아니라 새 증거금 통화라서). → [(종목, 0.0)]"""
+    p = PHASES[phase]
+    u = cfg["universe"]
+    syms = [s for s in archive.list_symbols(cfg["exchange"]["quotes"]) if s not in set(u.get("exclude", []))]
+    usdt_bases = {archive.base_of(s) for s in syms if s.endswith("USDT")}
+    syms = [s for s in syms if not (s.endswith("USDC") and archive.base_of(s) in usdt_bases)]
+    warm_ms, end_ms = period_ms(p["warm"], p["end"])
+    data = archive.load_many(syms, "4h", archive.months(p["warm"], p["end"]))
+    out = []
+    for s, df in data.items():
+        df = tradable(df)
+        if len(df) and warm_ms + DAY_MS <= int(df.index[0]) < end_ms:
+            out.append((s, 0.0))
+    return sorted(out)
+
+
+def universe_for(name: str, phase: str, cfg: dict) -> list[tuple[str, float]]:
+    """전략별 종목 선정. 기본은 검증규칙 2절(2천만 달러). 변경 기록 4의 두 전략만 다르다."""
+    if name == "listing_momentum":
+        return listing_universe(phase, cfg)
+    if name == "volume_surge":
+        cfg = cfg | {"universe": cfg["universe"] | {"min_quote_volume_24h": AGGR_MIN_QV}}
+    return universe(phase, cfg)
 
 
 def _funding_file(symbol: str, month: str):
@@ -339,7 +371,7 @@ def neighbors(name: str, params: dict) -> list[dict]:
 def load_phase(name: str, phase: str, cfg: dict):
     """(종목 목록, 봉 dict, 펀딩(1회) dict, 펀딩(8h) dict, 빠진 펀딩 달 수, 시작ms, 끝ms, 봉ms)."""
     p = PHASES[phase]
-    keep = universe(phase, cfg)
+    keep = universe_for(name, phase, cfg)
     syms = [s for s, _ in keep]
     data = {s: tradable(df) for s, df in archive.load_many(syms, "4h", archive.months(p["warm"], p["end"])).items()}
     tf = TIMEFRAME[name]
