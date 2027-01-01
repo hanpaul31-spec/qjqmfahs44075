@@ -64,19 +64,54 @@ def _close(symbol, pos, ts, px, why, fee, slip) -> Trade:
 def summarize(trades: list[Trade]) -> dict:
     if not trades:
         return {"trades": 0}
+    trades = sorted(trades, key=lambda t: (t.exit_ts, t.entry_ts))   # 여러 종목을 합칠 때 낙폭은 시간순으로 계산
     r = pd.Series([t.r for t in trades])
     eq = r.cumsum()
     dd = (eq - eq.cummax()).min()
     wins, losses = r[r > 0].sum(), -r[r < 0].sum()
     return {
         "trades": len(r),
-        "win_rate": round((r > 0).mean(), 3),
-        "avg_r": round(r.mean(), 3),
-        "total_r": round(r.sum(), 2),
-        "profit_factor": round(wins / losses, 2) if losses else float("inf"),
-        "max_dd_r": round(dd, 2),
+        "win_rate": round(float((r > 0).mean()), 3),
+        "avg_r": round(float(r.mean()), 3),
+        "total_r": round(float(r.sum()), 2),
+        "profit_factor": round(float(wins / losses), 2) if losses else float("inf"),
+        "max_dd_r": round(float(dd), 2),
     }
 
 
 def to_frame(trades: list[Trade]) -> pd.DataFrame:
     return pd.DataFrame([asdict(t) for t in trades])
+
+
+def report(trades: list[Trade], group=None, risk_pct: float = 0.5) -> dict:
+    """승인 기준 점검용 분해: 전체·앞뒤 절반·롱숏·그룹(예: 코인/TradFi)·종목 상하위·연도별.
+    group: symbol → 그룹 이름 함수 (없으면 생략)."""
+    if not trades:
+        return {"전체": {"trades": 0}}
+    df = to_frame(trades)
+    t0, t1 = int(df.entry_ts.min()), int(df.exit_ts.max())
+    mid = (t0 + t1) // 2
+    pick = lambda mask: summarize([t for t, m in zip(trades, mask) if m])
+    out = {"전체": summarize(trades) | {"symbols": df.symbol.nunique(),
+                                       "from": str(pd.to_datetime(t0, unit="ms").date()),
+                                       "to": str(pd.to_datetime(t1, unit="ms").date())}}
+    out["앞절반"] = pick(df.entry_ts < mid)
+    out["뒤절반"] = pick(df.entry_ts >= mid)
+    out["절반기준일"] = str(pd.to_datetime(mid, unit="ms").date())
+    out["롱"] = pick(df.side == "long")
+    out["숏"] = pick(df.side == "short")
+    if group:
+        g = df.symbol.map(group)
+        for name in sorted(g.unique()):
+            out[f"그룹:{name}"] = pick(g == name) | {"symbols": df.symbol[g == name].nunique()}
+    by = df.groupby("symbol").r.agg(trades="count", total_r="sum").sort_values("total_r")
+    by["total_r"] = by.total_r.round(2)
+    out["종목상위5"] = by.tail(5)[::-1].reset_index().to_dict("records")
+    out["종목하위5"] = by.head(5).reset_index().to_dict("records")
+    yr = pd.to_datetime(df.exit_ts, unit="ms").dt.year
+    out["연도별"] = {int(y): summarize([t for t, m in zip(trades, yr == y) if m]) for y in sorted(yr.unique())}
+    o = out["전체"]
+    out["자산%근사"] = {"risk_per_trade_pct": risk_pct, "total_pct": round(o["total_r"] * risk_pct, 1),
+                      "max_dd_pct": round(o["max_dd_r"] * risk_pct, 1),
+                      "note": "단순 합산(복리·동시 포지션 3개 한도 미반영) 근사"}
+    return out

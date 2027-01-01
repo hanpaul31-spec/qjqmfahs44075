@@ -28,8 +28,13 @@ CSV_COLS = ["open_time", "open", "high", "low", "close", "volume", "close_time",
             "quote_volume", "count", "taker_buy_volume", "taker_buy_quote_volume", "ignore"]
 OUT_COLS = ["open", "high", "low", "close", "volume", "quote_volume"]
 
-# 주식·원자재(TradFi) 토큰으로 보는 기초자산 — 공개 저장소에는 종목 종류 정보가 없어 수동 목록으로 구분한다.
+# 주식·ETF·원자재(TradFi) 토큰으로 보는 기초자산 — 공개 저장소에는 종목 종류 정보가 없어
+# 이름·가격대로 수동 분류한다(추정). 목록에 없으면 코인으로 본다.
 TRADFI_BASES = {
+    "SOXL", "SOXS", "TQQQ", "SQQQ", "UVXY", "KORU", "SKHYNIX", "SKHY", "SAMSUNG", "DRAM", "MUU",
+    "SNXX", "MVLL", "INTW", "SKDD", "CSOPSKHYNIX2L", "SPCX", "ANT", "ANTHROPIC", "NBIS", "MRVL",
+    "LITE", "CRWV", "ZHONGJI", "AAOI", "XAUT", "CBRS", "ZHIPU", "AXTI", "COHR", "RKLB", "IREN",
+    "MINIMAX", "UNITREE", "BE",
     "XAU", "XAG", "XPT", "XPD", "PAXG", "COPPER", "NATGAS", "CL", "BZ", "WTI", "BRENT",
     "TSLA", "MSTR", "COIN", "HOOD", "NVDA", "AAPL", "AMZN", "GOOGL", "GOOG", "META", "MSFT",
     "CRCL", "PLTR", "INTC", "AMD", "QQQ", "SPY", "NFLX", "BABA", "ORCL", "AVGO", "TSM",
@@ -116,9 +121,16 @@ def days(start: str, end: str) -> list[str]:
     return [d.strftime("%Y-%m-%d") for d in pd.date_range(start, end, freq="D")]
 
 
-def load_symbol(symbol: str, tf: str, month_list: list[str], day_list: list[str] = ()) -> pd.DataFrame:
+def month_days(month: str) -> list[str]:
+    p = pd.Period(month, freq="M")
+    return days(p.start_time.strftime("%Y-%m-%d"), p.end_time.strftime("%Y-%m-%d"))
+
+
+def load_symbol(symbol: str, tf: str, month_list: list[str], daily_fallback_last: bool = True) -> pd.DataFrame:
+    """월 파일을 이어 붙인다. 마지막 달의 월 파일이 아직 없으면 그 달은 일별 파일로 채운다."""
     parts = [load_period(symbol, tf, m) for m in month_list]
-    parts += [load_period(symbol, tf, d, daily=True) for d in day_list]
+    if daily_fallback_last and month_list and parts[-1] is None:
+        parts += [load_period(symbol, tf, d, daily=True) for d in month_days(month_list[-1])]
     parts = [p for p in parts if p is not None and len(p)]
     if not parts:
         return pd.DataFrame(columns=OUT_COLS, index=pd.Index([], name="ts", dtype="int64"))
@@ -142,10 +154,20 @@ def screen(symbols: list[str], tf: str, month: str, min_daily_qv: float, workers
     return sorted(keep, key=lambda x: -x[1])
 
 
-def prefetch(symbols: list[str], tf: str, month_list: list[str], day_list: list[str], workers: int = 16) -> None:
-    jobs = [(s, m, False) for s in symbols for m in month_list] + [(s, d, True) for s in symbols for d in day_list]
+def load_many(symbols: list[str], tf: str, month_list: list[str], workers: int = 16) -> dict[str, pd.DataFrame]:
+    """여러 종목을 병렬로 받는다 (캐시 사용)."""
     with ThreadPoolExecutor(workers) as pool:
-        list(pool.map(lambda j: load_period(j[0], tf, j[1], j[2]), jobs))
+        dfs = list(pool.map(lambda s: load_symbol(s, tf, month_list), symbols))
+    return dict(zip(symbols, dfs))
+
+
+def latest_month(tf: str = "4h", ref: str = "BTCUSDT", start: str = "2025-01", end: str | None = None) -> str:
+    """ref 종목의 월 파일이 있는 가장 최근 달 (종목 선정 기준 달)."""
+    end = end or pd.Timestamp.now("UTC").strftime("%Y-%m")
+    for m in reversed(months(start, end)):
+        if load_period(ref, tf, m) is not None:
+            return m
+    raise RuntimeError("월 파일을 찾지 못했습니다")
 
 
 def base_of(symbol: str) -> str:

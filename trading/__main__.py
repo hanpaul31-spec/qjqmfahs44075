@@ -2,6 +2,9 @@
 
   universe              거래 대상 종목 목록 (공개 데이터, 키 불필요)
   backtest [--top N]    거래대금 상위 N개 종목으로 백테스트 (키 불필요)
+  backtest --source archive [--top N] [--start 2025-01] [--end 2026-12]
+                        바이낸스 공개 과거 데이터(data.binance.vision)로 백테스트.
+                        --top 을 안 주면 거래대금 기준 통과 종목 전부
   check                 API 키·잔고·선물 권한 점검
   scan                  지금 신호가 있는 종목과 주문 계획만 보기 (주문 안 냄)
   run --live [--loop]   실전 주문. --loop 이면 봉이 닫힐 때마다 반복
@@ -24,7 +27,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="trading", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["universe", "backtest", "check", "scan", "run", "status", "kill", "resume"])
-    ap.add_argument("--top", type=int, default=20)
+    ap.add_argument("--top", type=int, default=None, help="종목 수 (api 기본 20, archive 기본 전부)")
+    ap.add_argument("--source", choices=["api", "archive"], default="api", help="backtest 데이터 출처")
+    ap.add_argument("--start", default="2025-01", help="archive 시작 월")
+    ap.add_argument("--end", default=None, help="archive 끝 월 (기본: 이번 달 직전 달)")
     ap.add_argument("--live", action="store_true", help="실제 주문을 낸다")
     ap.add_argument("--loop", action="store_true")
     a = ap.parse_args(argv)
@@ -38,7 +44,11 @@ def main(argv=None):
         print(f"거래 대상 {len(syms)}개 (24h 거래대금 ≥ {cfg['universe']['min_quote_volume_24h']:,}):")
         print("\n".join(syms))
 
+    elif a.cmd == "backtest" and a.source == "archive":
+        _backtest_archive(a, cfg)
+
     elif a.cmd == "backtest":
+        a.top = a.top or 20
         from .backtest import run_symbol, summarize, to_frame
         from .data import cached
         from .strategies import build
@@ -100,6 +110,43 @@ def main(argv=None):
         from .risk import RiskState
         RiskState().resume()
         print("최대 낙폭 중단 해제. STOP 파일이 있으면 직접 지워야 진입이 재개됩니다.")
+
+
+def _backtest_archive(a, cfg):
+    import pandas as pd
+
+    from . import archive
+    from .backtest import report, run_symbol, summarize, to_frame
+    from .config import DATA_DIR
+    from .strategies import build
+
+    tf, bt, u = cfg["strategy"]["timeframe"], cfg["backtest"], cfg["universe"]
+    end = a.end or (pd.Timestamp.now("UTC").tz_localize(None).to_period("M") - 1).strftime("%Y-%m")
+    screen_m = archive.latest_month(tf, start=a.start, end=end)
+    syms = [s for s in archive.list_symbols(cfg["exchange"]["quotes"]) if s not in set(u.get("exclude", []))]
+    keep = archive.screen(syms, tf, screen_m, u["min_quote_volume_24h"])
+    print(f"무기한 {len(syms)}개 중 {screen_m} 일평균 거래대금 ≥ {u['min_quote_volume_24h']:,}: {len(keep)}개")
+    if a.top:
+        keep = keep[: a.top]
+    strat = build(cfg)
+    data = archive.load_many([s for s, _ in keep], tf, archive.months(a.start, end))
+    allt, skipped = [], []
+    for sym, qv in keep:
+        df = data[sym]
+        if len(df) <= strat.warmup + 1:
+            skipped.append(sym)
+            continue
+        t = run_symbol(df, strat, sym, bt["taker_fee"], bt["slippage_bps"])
+        print(f"{sym:22s} 봉 {len(df):5d}  일평균 {qv / 1e6:8.1f}M  {summarize(t)}")
+        allt += t
+    print(f"\n봉 부족(≤ warmup {strat.warmup})으로 제외: {len(skipped)}개 {' '.join(skipped)}")
+    grp = lambda s: "TradFi" if archive.is_tradfi(s) else "코인"
+    rep = report(allt, grp, cfg["risk"]["risk_per_trade"] * 100)
+    print(json.dumps(rep, ensure_ascii=False, indent=1, default=str))
+    journal.log("backtest", strategy=strat.name, source="archive", top=a.top, start=a.start, end=end, **rep["전체"])
+    if allt:
+        DATA_DIR.mkdir(exist_ok=True)
+        to_frame(allt).to_csv(DATA_DIR / "backtest_trades_archive.csv", index=False)
 
 
 if __name__ == "__main__":
