@@ -2,15 +2,16 @@
 
 portfolio.py 는 '신호 → 다음 봉 시가 시장가 1회 진입' 구조라 지정가 사다리에 맞지 않아 따로 만든다.
 
-  python3 -m trading.ladder_sim grid --phase train                       # 학습 격자 전부 (레버리지 3배)
+  python3 -m trading.ladder_sim grid --phase train                       # 학습 격자 전부 (전 종목 5배)
   python3 -m trading.ladder_sim eval --phase valid --params '{"window_days": 21, "n_splits": 4, "min_rr": 2.0}' \\
-          --neighbors --leverage 2,3,5,10                                # 고정값(과 주변 값) 1회, 레버리지 비교
+          --neighbors                                              # 고정값(과 주변 값) 1회, 레버리지 시나리오 3개
 
 결과: data/research/sr_ladder_<phase>.json (+ 거래·자산 CSV). git 제외 폴더.
 
 흐름
 - 판단: UTC 0시(일봉 마감)마다, 걸린 계획도 포지션도 없을 때만 전 종목을 훑어 점수 1등 계획 하나를 고른다.
-  종목 조건: 그 기간 종목 목록(직전 달 일평균 거래대금 ≥ 2천만 달러, research.universe) 안이고, 전날 일봉 거래대금 ≥ 2천만 달러.
+  종목 조건: 그 기간 종목 목록(직전 달 일평균 거래대금 ≥ 500만 달러, 회장 결정) 안이고, 전날 일봉 거래대금 ≥ 500만 달러.
+- 레버리지: 기본 5배, 대형 종목(BIG) 20배 또는 30배(시나리오). 손절이 강제청산가보다 먼 계획은 포기하고 다음 점수 후보(liq_safe, [가정]).
 - 크기: 증거금 = 그 시점 자산 × margin_frac(40%). 전부 체결됐을 때 명목가 = 증거금 × 레버리지.
   총 수량 = 명목가 ÷ 분할가 평균, 분할마다 수량 × 비율. 일부만 체결되면 체결분만 보유(증거금도 체결분만).
 - 계획 유효 기간: plan_days 일 안에 한 분할도 안 닿으면 취소 → 다음 0시에 다시 고른다.
@@ -46,11 +47,31 @@ from .strategies.sr_ladder import DAY_MS, H4_MS, LadderPlan, SrLadder, arrays
 
 # 격자 (company/strategies/sr_ladder.md 와 같아야 한다, 결과 보기 전에 고정). 값 순서가 '한 칸'의 기준.
 GRID = {"window_days": [14, 21, 30], "n_splits": [3, 4, 5], "min_rr": [1.5, 2.5]}
-GRID_LEVERAGE = 3            # 격자(학습)는 3배로 돌린다
-LEVERAGES = [2, 3, 5, 10]    # 검증에서 비교
 MAX_COMBOS = 20
 MAKER_FEE = 0.0002           # [가정] config 에 메이커 수수료가 없어 0.02% (VIP0 기본값)
 MMR = 0.01                   # [가정] 유지증거금률 (risk_profiles.yaml sim 과 같은 값)
+MIN_QV = 5_000_000           # 회장 결정(2027-01-01): 종목 필터 = 일평균(24h) 거래대금 500만 달러 이상 전부
+BASE_LEVERAGE = 5            # 회장 결정: 기본 5배
+# 회장 결정: 대형 종목은 20~30배. 회장이 든 예: 비트·이더·코스피·SOXL·엔비디아.
+# data.binance.vision um 에 KOSPI 토큰은 없다 → 한국 ETF EWYUSDT 를 코스피 대용으로 넣었다 [가정].
+BIG_NAMED = ["BTCUSDT", "ETHUSDT", "EWYUSDT", "SOXLUSDT", "NVDAUSDT"]
+# [가정] '등 대형주' 로 본 것: 미국 초대형주·지수 ETF. (KORU·TQQQ 같은 3배 ETF, 삼성·하이닉스는 넣지 않음)
+BIG_ASSUMED = ["TSLAUSDT", "AAPLUSDT", "MSFTUSDT", "AMZNUSDT", "GOOGLUSDT", "METAUSDT", "SPYUSDT", "QQQUSDT"]
+BIG = set(BIG_NAMED + BIG_ASSUMED)
+SCENARIOS = {"all5": None, "big20": 20, "big30": 30}   # 대형 종목 레버리지(None = 전 종목 5배)
+TOP_K = 30                   # 하루 후보를 점수 순으로 이만큼 보관(강제청산 규칙으로 1등을 못 쓸 때 다음 후보)
+
+
+def lev_fn(scenario: str):
+    big = SCENARIOS[scenario]
+    return lambda s: float(big) if big and s in BIG else float(BASE_LEVERAGE)
+
+
+def liq_safe(plan: LadderPlan, lev: float, mmr: float = MMR) -> bool:
+    """[가정] 손절가가 강제청산가보다 안쪽이어야 건다. 가장 나쁜 경우(첫 분할만 체결, 평균가 = 첫 분할가)로 판단:
+    |첫 분할가 − 손절가| ÷ 첫 분할가 < 1/레버리지 − 유지증거금률. 못 맞추면 그 계획은 포기하고 다음 점수 후보를 본다."""
+    e = plan.entries[0]
+    return abs(e - plan.stop) / e < 1 / lev - mmr
 
 
 # ---------------------------------------------------------------- 시뮬레이션
@@ -91,6 +112,7 @@ class LTrade:
     why: str
     leverage: float
     score: float
+    equity0: float = 0.0   # 계획을 걸 때 자산
 
 
 @dataclass
@@ -122,6 +144,7 @@ class _Pos:
         self.expiry = t0 + plan_days * DAY_MS
         self.fi = 0
         self.lev = lev
+        self.equity0 = equity
 
     def liq(self) -> float:
         return self.avg * (1 - self.sg * (1 / self.lev - MMR))
@@ -136,11 +159,15 @@ class _Pos:
         return (self.qty if qty is None else qty) * self.avg / self.lev
 
 
-def simulate(plans: dict[int, LadderPlan], bars: dict[str, Bars], start_ms: int, end_ms: int, lev: float,
+def simulate(plans: dict[int, list[LadderPlan]], bars: dict[str, Bars], start_ms: int, end_ms: int, lev,
              capital: float = 10_000.0, margin_frac: float = 0.4, maker: float = MAKER_FEE, taker: float = 0.0005,
-             slip_bps: float = 5, funding: dict | None = None, plan_days: int = 3, max_hold_days: int = 30) -> Result:
-    """plans: {판단 시각(UTC 0시 ms): 그날 점수 1등 계획}. bars: 종목별 4시간 봉(거래량 0 봉 제외)."""
+             slip_bps: float = 5, funding: dict | None = None, plan_days: int = 3, max_hold_days: int = 30,
+             liq_rule: str = "skip") -> Result:
+    """plans: {판단 시각(UTC 0시 ms): 그날 후보 계획들(점수 내림차순, 또는 계획 하나)}. bars: 종목별 4시간 봉(거래량 0 봉 제외).
+    lev: 숫자(전 종목 같은 배수) 또는 종목 → 배수 함수.
+    liq_rule: 'skip' = 손절이 강제청산보다 먼 계획은 포기하고 다음 후보(liq_safe). 'off' = 그대로 건다(참고용)."""
     slip = slip_bps / 10_000
+    lev_of = lev if callable(lev) else (lambda s, v=float(lev): v)
     funding = funding or {}
     bal = float(capital)
     trades: list[LTrade] = []
@@ -192,7 +219,7 @@ def simulate(plans: dict[int, LadderPlan], bars: dict[str, Bars], start_ms: int,
         nf = sum(P.filled)
         trades.append(LTrade(P.sym, P.p.side, P.p.ts, int(P.first_fill), int(T_exit), len(P.p.entries), nf,
                              P.avg, P.stop0, P.base, P.cost, P.cost / P.lev, risk, pnl, P.fee, P.funding,
-                             pnl / risk if risk > 0 else 0.0, P.tp_hits, why, P.lev, P.p.score))
+                             pnl / risk if risk > 0 else 0.0, P.tp_hits, why, P.lev, P.p.score, P.equity0))
         stats["체결된 계획"] += 1
         P = None
 
@@ -308,11 +335,18 @@ def simulate(plans: dict[int, LadderPlan], bars: dict[str, Bars], start_ms: int,
         if C > start_ms:
             curve.append((C, bal + unreal, bal, P.sym if P is not None and P.qty > 0 else ""))
         # 새 계획 (UTC 0시, 비어 있을 때)
-        if P is None and C % DAY_MS == 0 and start_ms <= C < end_ms and C in plans:
-            eq = bal
-            if eq > 0:
-                P = _Pos(plans[C], eq, lev, margin_frac, plan_days, C)
+        if P is None and C % DAY_MS == 0 and start_ms <= C < end_ms and C in plans and bal > 0:
+            cands = plans[C] if isinstance(plans[C], list) else [plans[C]]
+            for rank, pl in enumerate(cands):
+                lv = lev_of(pl.symbol)
+                if liq_rule == "skip" and not liq_safe(pl, lv):
+                    stats["강제청산 위험으로 포기한 후보"] += 1
+                    continue
+                P = _Pos(pl, bal, lv, margin_frac, plan_days, C)
                 stats["계획"] += 1
+                if rank:
+                    stats["2등 이하 후보로 건 계획"] += 1
+                break
         T = C
     if P is not None:
         if P.base > 0:
@@ -325,7 +359,7 @@ def simulate(plans: dict[int, LadderPlan], bars: dict[str, Bars], start_ms: int,
         if curve:
             curve[-1] = (curve[-1][0], bal, bal, "")
     cv = pd.DataFrame(curve, columns=["ts", "equity", "balance", "holding"])
-    return Result(capital, lev, trades, cv, stats)
+    return Result(capital, lev if not callable(lev) else -1, trades, cv, stats)
 
 
 # ---------------------------------------------------------------- 지표
@@ -372,6 +406,12 @@ def metrics(res: Result) -> dict:
         "max_dd_r": round(ddr, 2),
         "max_loss_streak": _max_streak(pnl <= 0),
         "liquidations": sum(t.why == "강제청산" for t in tr),
+        "liquidation_pnl": round(float(sum(t.pnl for t in tr if t.why == "강제청산")), 2),
+        "big_trades": {"n": sum(t.symbol in BIG for t in tr),
+                       "pnl": round(float(sum(t.pnl for t in tr if t.symbol in BIG)), 2),
+                       "avg_r": round(float(np.mean([t.r for t in tr if t.symbol in BIG] or [0])), 3)},
+        "worst_trade_pct_of_equity": round(float(min(t.pnl / t.equity0 for t in tr)) * 100, 2),
+        "best_trade_pct_of_equity": round(float(max(t.pnl / t.equity0 for t in tr)) * 100, 2),
         "fills": dict(sorted(Counter(f"{t.n_filled}/{t.n_splits}" for t in tr).items())),
         "exits": dict(Counter(t.why for t in tr)),
         "tp_hits": dict(sorted(Counter(t.tp_hits for t in tr).items())),
@@ -445,7 +485,7 @@ def _symbol_plans(sym: str) -> dict:
 
 def best_plans(data: dict[str, pd.DataFrame], param_sets: list[dict], start_ms: int, end_ms: int,
                min_qv: float, workers: int = 4) -> dict[tuple, dict[int, LadderPlan]]:
-    """조합마다 {판단 시각: 전 종목 점수 1등 계획}. 동점이면 전날 거래대금이 큰 종목."""
+    """조합마다 {판단 시각: 점수 내림차순 후보 목록(최대 TOP_K)}. 동점이면 전날 거래대금이 큰 종목."""
     days = list(range(start_ms, end_ms, DAY_MS))
     _G.update(data=data, days=days, params=param_sets, min_qv=min_qv)
     syms = list(data)
@@ -459,9 +499,10 @@ def best_plans(data: dict[str, pd.DataFrame], param_sets: list[dict], start_ms: 
         for k, d in r.items():
             cur = out[k]
             for t, pl in d.items():
-                o = cur.get(t)
-                if o is None or (pl.score, pl.info["qv_day"]) > (o.score, o.info["qv_day"]):
-                    cur[t] = pl
+                cur.setdefault(t, []).append(pl)
+    for k, cur in out.items():
+        for t in cur:
+            cur[t] = sorted(cur[t], key=lambda pl: (-pl.score, -pl.info["qv_day"], pl.symbol))[:TOP_K]
     return out
 
 
@@ -492,11 +533,15 @@ def pick_best(rows: list[dict]) -> dict:
     return max(rows, key=lambda r: (r["m"].get("trades", 0), r["m"].get("avg_r", -1e9)))
 
 
-def load(phase: str, cfg: dict):
+def load(phase: str, cfg: dict, add_big: bool = False):
     from . import archive, research
     ph = research.PHASES[phase]
-    keep = research.universe(phase, cfg)
+    u = cfg["universe"]
+    syms = [s for s in archive.list_symbols(cfg["exchange"]["quotes"]) if s not in set(u.get("exclude", []))]
+    keep = research.dedupe_usdc(archive.screen(syms, "4h", ph["screen"], MIN_QV))   # 500만 달러 (회장 결정)
     syms = [s for s, _ in keep]
+    if add_big:   # 참고용: 선정 달 뒤에 상장한 대형 종목도 넣는다(상장 사실을 미리 아는 셈이라 판정에 쓰지 않음)
+        syms += sorted(b for b in BIG if b not in syms and b in set(archive.list_symbols(cfg["exchange"]["quotes"])))
     warm = (pd.Period(ph["start"], "M") - 2).strftime("%Y-%m")   # 분석 창 30일 + ATR 준비에 충분
     months = archive.months(warm, ph["end"])
     data = {s: research.tradable(df) for s, df in archive.load_many(syms, "4h", months).items()}
@@ -511,8 +556,8 @@ def load(phase: str, cfg: dict):
     return keep, data, fund, miss, s_ms, e_ms
 
 
-def _row(p, lev, res, with_detail=False) -> dict:
-    row = {"params": p, "leverage": lev, "m": metrics(res)}
+def _row(p, scen, rule, res, with_detail=False) -> dict:
+    row = {"params": p, "scenario": scen, "liq_rule": rule, "m": metrics(res)}
     if with_detail:
         row["monthly"] = monthly_returns(res)
     return row
@@ -521,9 +566,10 @@ def _row(p, lev, res, with_detail=False) -> dict:
 def _print(row):
     m = row["m"]
     keys = ("trades", "symbols", "win_rate", "avg_r", "pf_r", "payoff", "max_dd_r", "final_equity", "cagr_pct",
-            "max_dd_pct", "liquidations", "max_loss_streak", "fills", "exits")
-    print(json.dumps({"params": row["params"], "lev": row["leverage"], **{k: m.get(k) for k in keys}},
-                     ensure_ascii=False, default=str))
+            "max_dd_pct", "liquidations", "liquidation_pnl", "max_loss_streak", "worst_trade_pct_of_equity",
+            "fills", "exits", "big_trades", "plans")
+    print(json.dumps({"params": row["params"], "scen": row["scenario"], "rule": row["liq_rule"],
+                      **{k: m.get(k) for k in keys}}, ensure_ascii=False, default=str))
 
 
 def main(argv=None):
@@ -533,53 +579,56 @@ def main(argv=None):
     ap.add_argument("--phase", choices=["train", "valid"], default="train")
     ap.add_argument("--params", default=None)
     ap.add_argument("--neighbors", action="store_true")
-    ap.add_argument("--leverage", default=str(GRID_LEVERAGE), help="쉼표로 여러 개, 예: 2,3,5,10")
     ap.add_argument("--capital", type=float, default=10_000.0)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--add-big", action="store_true", help="참고용: 선정 달 뒤 상장한 대형 종목(BIG)도 종목에 넣음")
     a = ap.parse_args(argv)
     cfg = load_config()
     bt = cfg["backtest"]
     taker, slip = bt["taker_fee"], bt["slippage_bps"]
-    min_qv = cfg["universe"]["min_quote_volume_24h"]
-    keep, data, fund, miss, s_ms, e_ms = load(a.phase, cfg)
-    print(f"[sr_ladder / {a.phase}] 종목 {len(keep)}개(봉 있음 {len(data)}), 펀딩 파일 빠진 종목·달 {miss}개, "
-          f"메이커 {MAKER_FEE}, 테이커 {taker}, 슬리피지 {slip}bp")
+    keep, data, fund, miss, s_ms, e_ms = load(a.phase, cfg, a.add_big)
+    big_in = sorted(s for s in data if s in BIG)
+    print(f"[sr_ladder / {a.phase}] 종목 {len(keep)}개(봉 있음 {len(data)}), 대형 종목 {big_in}, "
+          f"펀딩 파일 빠진 종목·달 {miss}개, 메이커 {MAKER_FEE}, 테이커 {taker}, 슬리피지 {slip}bp, 거래대금 필터 {MIN_QV:,}")
     if a.cmd == "grid":
-        sets = combos()
+        sets, runs = combos(), [("all5", "skip")]
     else:
         base = json.loads(a.params)
         sets = [base] + (neighbors(base) if a.neighbors else [])
-    levs = [float(x) for x in a.leverage.split(",")]
-    plans = best_plans(data, sets, s_ms, e_ms, min_qv, a.workers)
+        runs = [(sc, "skip") for sc in SCENARIOS] + [(sc, "off") for sc in SCENARIOS]
+    plans = best_plans(data, sets, s_ms, e_ms, MIN_QV, a.workers)
     bars = {s: Bars.of(df) for s, df in data.items()}
     rows = []
     d = DATA_DIR / "research"
     d.mkdir(parents=True, exist_ok=True)
     for i, p in enumerate(sets):
         st = SrLadder(**p)
-        for lev in levs:
-            res = simulate(plans[_key(p)], bars, s_ms, e_ms, lev, capital=a.capital, taker=taker, slip_bps=slip,
-                           funding=fund, plan_days=st.plan_days, max_hold_days=st.max_hold_days)
+        for sc, rule in runs:
+            if a.cmd == "eval" and i > 0 and rule == "off":
+                continue
+            res = simulate(plans[_key(p)], bars, s_ms, e_ms, lev_fn(sc), capital=a.capital, taker=taker,
+                           slip_bps=slip, funding=fund, plan_days=st.plan_days, max_hold_days=st.max_hold_days,
+                           liq_rule=rule)
             role = "grid" if a.cmd == "grid" else ("best" if i == 0 else "neighbor")
-            row = _row(p, lev, res, with_detail=(a.cmd == "eval" and i == 0)) | {"role": role}
+            row = _row(p, sc, rule, res, with_detail=(a.cmd == "eval" and i == 0)) | {"role": role}
             rows.append(row)
             _print(row)
             if a.cmd == "eval" and i == 0:
-                tag = f"sr_ladder_{a.phase}_lev{lev:g}"
+                tag = f"sr_ladder_{a.phase}{'_addbig' if a.add_big else ''}_{sc}_{rule}"
                 trades_frame(res).to_csv(d / f"{tag}_trades.csv", index=False)
                 res.curve.assign(time=pd.to_datetime(res.curve.ts, unit="ms")).to_csv(d / f"{tag}_equity.csv",
                                                                                       index=False)
-    out = {"phase": a.phase, "universe": len(keep), "funding_missing": miss, "maker_fee": MAKER_FEE,
-           "taker_fee": taker, "slippage_bps": slip, "rows": rows}
+    out = {"phase": a.phase, "universe": len(keep), "big_in_universe": big_in, "funding_missing": miss,
+           "maker_fee": MAKER_FEE, "taker_fee": taker, "slippage_bps": slip, "min_qv": MIN_QV, "rows": rows}
     if a.cmd == "grid":
-        out["best"] = pick_best([r for r in rows if r["leverage"] == GRID_LEVERAGE])["params"]
+        out["best"] = pick_best(rows)["params"]
         print("학습 최적값(검증규칙 5절):", out["best"])
     if a.cmd == "eval":
         for r in rows:
             if r["role"] == "best":
-                print(f"\n=== 고정값 레버리지 {r['leverage']:g}배 ===")
-                print(json.dumps(r, ensure_ascii=False, indent=1, default=str))
-    (d / f"sr_ladder_{a.phase}{'' if a.cmd == 'grid' else '_eval'}.json").write_text(
+                print(f"\n=== 고정값 {r['scenario']} / {r['liq_rule']} ===")
+                print(json.dumps({k: r[k] for k in ("m", "monthly")}, ensure_ascii=False, indent=1, default=str))
+    (d / f"sr_ladder_{a.phase}{'' if a.cmd == 'grid' else '_eval'}{'_addbig' if a.add_big else ''}.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1, default=str))
 
 
